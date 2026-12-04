@@ -7,11 +7,23 @@
     "expectedLengthMeters": 125.7
   },
   "models": {
-    "shipHigh": null,
-    "shipPerformance": null,
+    "shipHigh": "/models/britannia_high.glb",
+    "shipPerformance": "/models/britannia_high.glb",
     "porthole": null,
     "shipyard": null,
     "clock": null
   },
-  "note": "Drop Blender GLB exports into public/models/ and set their paths here (e.g. '/models/britannia_high.glb'). While null, BritanniaLoader mounts the modular procedural placeholder."
+  "note": "Drop Blender GLB exports into public/models/ and set their paths here (e.g. '/models/britannia_high.glb'). While null, BritanniaLoader mounts the modular procedural placeholder.",
+  "anchors": [
+    "ANCHOR_porthole_01",
+    "ANCHOR_hull_track_start",
+    "ANCHOR_hull_track_end",
+    "ANCHOR_deck_entry",
+    "ANCHOR_interior_door",
+    "ANCHOR_bridge",
+    "ANCHOR_funnel",
+    "ANCHOR_bow",
+    "ANCHOR_stern"
+  ],
+  "parts": "Hull, Deck_Main, Superstructure_ShelterDeck, Deck_Shelter, Superstructure_UpperDeck, Deck_Upper, Bridge, Bridge_Wings, Bridge_Top, Verandah_Deck, Windows_Superstructure, Windows_Bridge, Portholes, Funnel, Mast_Fore(+_Yard), Mast_Main(+_Yard), Mast_Mizzen(+_Yard), Boat_1-4, Railings, Shaft_S/P, Propeller_S/P, Rudder"
 }
