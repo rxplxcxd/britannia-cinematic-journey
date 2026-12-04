@@ -271,6 +271,8 @@ export function BritanniaStage() {
       seekTransition: (progress: number) => managerRef.current?.timeline.seek(progress),
       pause: (value = true) => {managerRef.current?.setPaused(value);setPaused(value);},
       setQuality: (tier: QualityTier) => setQuality(tier),
+      cutaway: (side:"port"|"starboard"|null)=>managerRef.current?.shipPresentation?.setCutaway(side),
+      explode: (amount:number)=>managerRef.current?.shipPresentation?.setExplode(amount),
       sim: (seconds: number) => {
         const mgr = managerRef.current;
         if (!mgr) return;

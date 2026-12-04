@@ -15,6 +15,8 @@ import { LightingSystem } from "../world/LightingSystem";
 import { ParticleSystem } from "../world/ParticleSystem";
 import { resolveCueChoreography } from "../scenes/sceneChoreography";
 import { SignatureDirector } from "../cinematic/SignatureDirector";
+import { ShipPresentation } from "../cinematic/ShipPresentation";
+import {isRoomCue} from "../cinematic/shipArticulationRules";
 
 export interface StageOverlayState {
   showTitleOverlay: boolean;
@@ -41,6 +43,9 @@ export class SceneManager {
   readonly particles: ParticleSystem;
   readonly signature: SignatureDirector;
   assetsReady = false;
+  private assemblyAsset: THREE.Group | undefined;
+  private blueprint:number[]|undefined;
+  shipPresentation:ShipPresentation|null=null;
 
   private readonly scene: THREE.Scene;
   private readonly renderer: THREE.WebGLRenderer;
@@ -118,7 +123,21 @@ export class SceneManager {
   async initialize(): Promise<void> {
     const result = await this.shipLoader.mountShip(this.quality);
     if (this.disposed) return;
-    this.signature.rebuildShip();
+    const manifest=await this.assetLoader.loadManifest();
+    if(manifest?.models.assembly) {
+      try {this.assemblyAsset=(await this.assetLoader.loadGLB(manifest.models.assembly)).scene;}
+      catch(error) {console.warn("[Britannia] Assembly asset unavailable; retaining baseline construction",error);}
+    }
+    if(this.disposed)return;
+    if(manifest?.models.blueprint) {
+      try {const response=await fetch(manifest.models.blueprint);if(response.ok){
+        const drawing=await response.json() as {layers?:Record<string,number[]>};
+        this.blueprint=Object.values(drawing.layers??{}).flat();
+      }}catch(error){console.warn("[Britannia] Blueprint fallback",error);}
+    }
+    this.shipPresentation=new ShipPresentation(this.shared);
+    this.signature.rebuildShip(this.assemblyAsset,this.blueprint);
+    this.shipPresentation.prepare(this.cueController.snapshot().cue.id);
     this.assetsReady = true;
     if (result.source !== this.overlayState.shipSource || result.modelPath !== this.overlayState.shipModelPath) {
       this.overlayState = {
@@ -142,8 +161,14 @@ export class SceneManager {
     const result = await this.shipLoader.mountShip(tier);
     if (this.disposed) return;
     if (oldPath !== result.modelPath) {
-      this.signature.rebuildShip();
+      const pose=this.cameraController.getPose();
+      this.shipPresentation?.dispose();
+      this.shipPresentation=new ShipPresentation(this.shared);
+      this.signature.rebuildShip(this.assemblyAsset,this.blueprint);
       this.signature.sample(this.timeline.progress());
+      this.shipPresentation.prepare(this.cueController.snapshot().cue.id);
+      this.shipPresentation.sample(this.timeline.progress());
+      this.cameraController.applyPoseInstant(pose);
     }
     this.overlayState = {
       ...this.overlayState,
@@ -159,11 +184,12 @@ export class SceneManager {
       this.audio.triggerEvent("ui_chime");
       return;
     }
-    this.applyCue(event.snapshot, event.direction === "backward", event.direction);
+    this.applyCue(event.snapshot, false, event.direction);
   }
 
   applyCue(snapshot: CueStateSnapshot, instant: boolean, direction = "forward"): void {
     this.timeline.killActive();
+    this.cameraController.beginCue(snapshot.cue.id);
     const choreo = resolveCueChoreography(snapshot.cue, snapshot.scene, this.shared);
     if (!this.signature.handles(snapshot.cue.id)) {
       const z = this.shared.shipRoot.position.z;
@@ -176,6 +202,7 @@ export class SceneManager {
     this.buoyancyScale = choreo.buoyancyScale;
     this.audio.triggerEvent(snapshot.cue.soundEvent);
     this.signature.prepare(snapshot.cue.id, instant, direction);
+    this.shipPresentation?.prepare(snapshot.cue.id);
     const signatureCue = this.signature.handles(snapshot.cue.id);
 
     this.overlayState = {
@@ -194,10 +221,14 @@ export class SceneManager {
           const progress = {value: instant ? 1 : 0};
           tl.to(progress, {value: 1, duration, ease: "none", onUpdate: () => this.signature.sample(progress.value)}, 0);
         } else if (instant) {
-          this.cameraController.applyPoseInstant(choreo.camera);
+          const path=this.shipPresentation?.waypoints(snapshot.cue.id);
+          this.cameraController.applyPoseInstant(path?.at(-1)??choreo.camera);
         } else {
-          this.cameraController.addPoseToTimeline(tl, choreo.camera, duration, choreo.ease, 0);
+          const path=this.shipPresentation?.waypoints(snapshot.cue.id);
+          if(path?.length)this.cameraController.addWaypointsToTimeline(tl,path,duration);
+          else this.cameraController.addPoseToTimeline(tl, choreo.camera, duration, choreo.ease, 0);
         }
+        const roomProgress={p:0};tl.to(roomProgress,{p:1,duration,ease:"none",onUpdate:()=>{this.shipPresentation?.sample(roomProgress.p);this.signature.sampleEnvironment(roomProgress.p);}},0);
       },
       {
         onStart: () => this.cueController.setTransitioning(true),
@@ -231,6 +262,14 @@ export class SceneManager {
     if (!paused) this.particles.update(dt);
     this.cameraController.update(this.elapsedSec);
     if (!paused) this.signature.update(this.elapsedSec);
+    this.shipPresentation?.update(this.elapsedSec);
+    const room=isRoomCue(cueId);
+    const environmentScale=room?1-THREE.MathUtils.smoothstep(this.timeline.progress(),0.1,0.65):1;
+    this.lighting.group.traverse(object=>{if(object instanceof THREE.Light){
+      if(object.userData["roomBaseIntensity"]===undefined)object.userData["roomBaseIntensity"]=object.intensity;
+      if(room)object.intensity=Number(object.userData["roomBaseIntensity"])*environmentScale;
+      else if(object.intensity===0)object.intensity=Number(object.userData["roomBaseIntensity"]);
+    }});
     this.signature.render(this.renderer, this.quality);
     if (cueId !== "S02-03") this.ocean.setShipMotion(this.shared.shipRoot.position, 0);
 
@@ -263,6 +302,7 @@ export class SceneManager {
       audio: this.audio.getMeters(),
       paused: this.timeline.isPaused(),
       signature: this.signature.getState(),
+      shipPresentation:this.shipPresentation?.getState(),
     };
   }
 
@@ -275,6 +315,7 @@ export class SceneManager {
     this.timeline.dispose();
     this.cameraController.dispose();
     this.signature.dispose();
+    this.shipPresentation?.dispose();
     this.shipLoader.dispose();
     this.ocean.dispose();
     this.sky.dispose();

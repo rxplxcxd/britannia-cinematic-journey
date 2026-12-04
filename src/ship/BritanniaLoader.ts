@@ -15,6 +15,10 @@ const EXPECTED_ANCHORS: AnchorName[] = [
   "ANCHOR_interior_door",
   "ANCHOR_bow",
   "ANCHOR_stern",
+  "ANCHOR_chart_table", "ANCHOR_clock", "ANCHOR_window_drawing_room",
+  "ANCHOR_int_anteroom", "ANCHOR_int_bridge", "ANCHOR_int_corridor_end", "ANCHOR_int_corridor_start",
+  "ANCHOR_int_crew_mess", "ANCHOR_int_dining_room", "ANCHOR_int_drawing_room", "ANCHOR_int_royal_corridor",
+  "ANCHOR_int_sun_lounge", "ANCHOR_int_vestibule", "ANCHOR_int_wheelhouse",
 ];
 
 export interface ShipLoadResult {
@@ -72,9 +76,15 @@ export class BritanniaLoader {
       if (preferredUrl === this.mountedPath) return {source: "blender-glb", modelPath: preferredUrl, anchorCount: this.shared.anchors.size};
       try {
         const gltf = await this.assetLoader.loadGLB(preferredUrl);
+        const full = preferredUrl===manifest?.models.shipPerformance&&manifest.models.shipHigh&&manifest.models.shipHigh!==preferredUrl
+          ?await this.assetLoader.loadGLB(manifest.models.shipHigh):null;
         if (requestId !== this.requestId) return { ...this.shared.getShipSource(), anchorCount: this.shared.anchors.size };
         this.unmountCurrent();
         const clone = gltf.scene.clone(true);
+        const interiors=full?.scene.getObjectByName("GRP_Interior");
+        const ship=clone.getObjectByName("Britannia");
+        if(interiors&&ship&&!ship.getObjectByName("GRP_Interior"))ship.add(interiors.clone(true));
+        clone.traverse(object=>{if(object instanceof THREE.Mesh){object.castShadow=true;object.receiveShadow=true;}});
         clone.name = "BRITANNIA_BLENDER_MODEL";
         this.shared.shipRoot.add(clone);
         this.shared.setShipSource("blender-glb", preferredUrl);

@@ -105,7 +105,11 @@ export type AnchorName =
   | "ANCHOR_deck_entry"
   | "ANCHOR_interior_door"
   | "ANCHOR_bow"
-  | "ANCHOR_stern";
+  | "ANCHOR_stern"
+  | "ANCHOR_chart_table" | "ANCHOR_clock" | "ANCHOR_window_drawing_room"
+  | "ANCHOR_int_anteroom" | "ANCHOR_int_bridge" | "ANCHOR_int_corridor_end" | "ANCHOR_int_corridor_start"
+  | "ANCHOR_int_crew_mess" | "ANCHOR_int_dining_room" | "ANCHOR_int_drawing_room" | "ANCHOR_int_royal_corridor"
+  | "ANCHOR_int_sun_lounge" | "ANCHOR_int_vestibule" | "ANCHOR_int_wheelhouse";
 
 export interface PerformanceSnapshot {
   fps: number;

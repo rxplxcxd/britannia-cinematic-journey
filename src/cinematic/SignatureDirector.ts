@@ -10,6 +10,7 @@ import { Shipyard } from "./Shipyard";
 import { PortholePortal } from "./PortholePortal";
 import { departureState, GLASS_CROSSING, mixPoint, phase, smooth, throughGlass, type Point3 } from "./signatureRules";
 import { surfaceCss } from "./palette";
+import { constructionCamera } from "./constructionMotion";
 
 export class SignatureDirector {
   readonly yard = new Shipyard();
@@ -26,6 +27,9 @@ export class SignatureDirector {
   private titleTexture: THREE.CanvasTexture;
   private titleMaterial: THREE.SpriteMaterial;
   private lastImpact = -1;
+  private instant = false;
+  private boundaryMapped = false;
+  private departingYard=false;
 
   constructor(private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, private shared: SharedObjects, private controller: CameraController, private ocean: OceanSystem, private sky: SkyAtmosphere, private audio: AudioEngine) {
     this.startPose = controller.getPose();
@@ -45,10 +49,10 @@ export class SignatureDirector {
     this.title = new THREE.Sprite(this.titleMaterial); this.title.scale.set(92,23,1);this.title.position.set(0,48,-8);this.scene.add(this.title);
   }
 
-  rebuildShip() {
+  rebuildShip(plankAsset?:THREE.Group,blueprint?:number[]) {
     this.assembly?.dispose();
     this.preview?.removeFromParent(); this.previewMaterials.forEach(m=>m.dispose());this.previewMaterials=[];
-    this.assembly = new ShipAssembly(this.shared.shipRoot);
+    this.assembly = new ShipAssembly(this.shared.shipRoot,plankAsset,blueprint);
     this.preview = this.assembly.plan.clone(true);
     this.preview.traverse(obj=>{if(obj instanceof THREE.Mesh){const mat=(obj.material as THREE.Material).clone(); if("opacity" in mat)mat.opacity=1;obj.material=mat;this.previewMaterials.push(mat);}});
     this.yard.group.add(this.preview);this.portal.refreshAnchor();
@@ -60,10 +64,16 @@ export class SignatureDirector {
     const previous = this.cueId;
     this.startPose=this.controller.getPose();
     this.portalEntry=cueId==="S02-01"&&!instant&&direction==="forward"&&previous.startsWith("S01");
+    this.instant=instant;this.boundaryMapped=false;
+    this.departingYard=previous==="S02-03"&&!this.handles(cueId);
     this.cueId=cueId;this.progress=instant?1:0;this.lastImpact=-1;
     const retainedDistance = this.handles(cueId) ? 0 : this.shared.shipRoot.position.z;
     this.shared.shipRoot.position.set(0,0,retainedDistance);this.shared.shipRoot.rotation.set(0,0,0);this.shared.shipRoot.visible=true;
-    if (!this.handles(cueId)) {this.setWorld(false);this.portal.setEnabled(false);this.assembly?.sample(1,false);this.title.visible=false;this.ocean.setDock(false);return;}
+    if (!this.handles(cueId)) {
+      if(!this.departingYard)this.setWorld(false);
+      this.portal.setEnabled(false);this.assembly?.sample(1,false);this.title.visible=false;
+      this.ocean.setDock(this.departingYard,1);return;
+    }
     this.sample(this.progress);
   }
 
@@ -81,7 +91,9 @@ export class SignatureDirector {
     this.sky.group.visible=true;
   }
 
-  private pose(position: Point3, lookAt: Point3, fov = 42) {this.controller.applyPoseInstant({position,lookAt,fov,swayAmount:0});}
+  private pose(position: Point3, lookAt: Point3, fov = 42, localProgress=this.progress) {
+    this.controller.samplePath({position,lookAt,fov,swayAmount:0},localProgress,this.instant);
+  }
   private move(end: CameraPose, progress: number) {
     const p=smooth(progress);
     this.pose(mixPoint(this.startPose.position,end.position,p),mixPoint(this.startPose.lookAt,end.lookAt,p),this.startPose.fov+(end.fov-this.startPose.fov)*p);
@@ -89,6 +101,7 @@ export class SignatureDirector {
 
   sample(progress: number) {
     this.progress=progress;
+    if(!this.handles(this.cueId))return;
     const anchor=this.portal.getAnchor(),side=this.portal.getSide();
     this.title.visible=this.cueId==="S01-01";
     this.titleMaterial.opacity=phase(progress,0.12,0.85);
@@ -118,13 +131,16 @@ export class SignatureDirector {
       if(!crossed) {
         const p=progress/GLASS_CROSSING;
         const end:Point3=[anchor[0]+side*0.018,anchor[1],anchor[2]];
-        this.pose(mixPoint(this.startPose.position,end,p),mixPoint(this.startPose.lookAt,[anchor[0]-side,anchor[1],anchor[2]],p),32);
+        this.pose(mixPoint(this.startPose.position,end,p),mixPoint(this.startPose.lookAt,[anchor[0]-side,anchor[1],anchor[2]],p),32,p);
       } else {
         const q=this.portalEntry?(progress-GLASS_CROSSING)/(1-GLASS_CROSSING):progress;
         const entry=throughGlass([anchor[0]+side*0.018,anchor[1],anchor[2]],anchor,side);
+        if(this.portalEntry&&!this.boundaryMapped) {
+          this.controller.rebaseEntry(entry,[0,10,107]);this.boundaryMapped=true;
+        }
         // A spatial camera dolly leaves the aperture, then climbs over the working drawing.
         const p=smooth(q);
-        this.pose(mixPoint(entry,[12,76,105],p),mixPoint([0,10,107],[0,-4,0],p),32+14*p);
+        this.pose(mixPoint(entry,[12,76,105],p),mixPoint([0,10,107],[0,-4,0],p),32+14*p,this.portalEntry?q:this.progress);
       }
       return;
     }
@@ -132,8 +148,8 @@ export class SignatureDirector {
     if(this.cueId==="S02-02") {
       this.assembly?.sample(progress,true);this.ocean.setDock(true,0);this.yard.setGate(0);
       // Lower and orbit around the rising structure, keeping keel and mast construction in frame.
-      const p=smooth(progress);
-      this.pose(mixPoint([12,76,105],[52,58,118],p),mixPoint([0,-4,0],[0,13,0],p),46-4*p);
+      const camera=constructionCamera(progress);
+      this.pose(camera.position,camera.lookAt,camera.fov);
       const impact=Math.floor(phase(progress,0.26,0.66)*8);
       if(impact!==this.lastImpact&&progress>0.26&&progress<0.66){this.audio.triggerEvent("shipyard_clank");this.lastImpact=impact;}
       return;
@@ -144,13 +160,22 @@ export class SignatureDirector {
       this.shared.shipRoot.position.z=state.distance;
       this.ocean.setShipMotion(this.shared.shipRoot.position,state.wake);
       const p=smooth(progress);
-      this.pose(mixPoint([52,58,118],[70,25,298],p),[0,13,state.distance],42);
+      this.pose(mixPoint([48,25,118],[70,25,298],p),[0,13,state.distance],50-8*p);
     }
   }
 
   update(time: number) {
     if(!this.handles(this.cueId)) return;
     this.assembly?.update(time);this.yard.update(time,this.cueId==="S02-02"?this.progress:0);
+  }
+  sampleEnvironment(progress:number) {
+    if(!this.handles(this.cueId)) {
+      const inside=this.cueId.startsWith("S03")||this.cueId.startsWith("S06")||this.cueId==="S04-01";
+      this.yard.group.traverse(o=>{if(o instanceof THREE.Light){
+        if(o.userData["baseIntensity"]===undefined)o.userData["baseIntensity"]=o.intensity;
+        o.intensity=Number(o.userData["baseIntensity"])*(inside?1-smooth(progress):1);
+      }});
+    }
   }
   render(renderer:THREE.WebGLRenderer,quality:QualityTier) {this.portal.render(renderer,this.camera,quality,this.scene.environment);}
   getState() {return {cueId:this.cueId,progress:this.progress,world:this.yardActive?"shipyard":"ocean",glassCrossing:GLASS_CROSSING,assembly:this.assembly?.getState(),yard:this.yard.getState(),shipPosition:this.shared.shipRoot.position.toArray()};}

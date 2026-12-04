@@ -1,0 +1,15 @@
+{
+  "sourceSha256": "f14c7d345cc6e2421dd2e4df7e16ed13ea3307c909e50975fbfcef328a25f30c",
+  "plankWidthMeters": 0.24,
+  "plankLengthMeters": 3.0,
+  "teakThicknessHistoricalMeters": 0.0508,
+  "plankCounts": {
+    "Deck_Main": 2462,
+    "Deck_Bridge": 288,
+    "Deck_CompassPlatform": 204,
+    "Deck_FunnelCasing": 178,
+    "Deck_RoyalApartments_Roof": 524,
+    "Deck_Shelter": 1690
+  },
+  "note": "Visual plank subdivisions clipped to source weather-deck surfaces, not archival plank layout."
+}

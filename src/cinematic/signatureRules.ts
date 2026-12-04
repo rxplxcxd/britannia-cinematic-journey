@@ -27,7 +27,7 @@ export function constructionState(progress: number) {
   };
 }
 export function partWindow(name: string, order = 0): [number, number] {
-  if (/Shaft|Propeller|Rudder/.test(name)) return [0.3 + order * 0.008, 0.51 + order * 0.008];
+  if (/Shaft|Propeller|Rudder/.test(name)) return [0.3 + Math.min(order,12) * 0.008, 0.51 + Math.min(order,12) * 0.008];
   if (/Deck_Main/.test(name)) return [0.55, 0.68];
   if (/Superstructure_Shelter|Deck_Shelter/.test(name)) return [0.62, 0.75];
   if (/Superstructure_Upper|Deck_Upper|Verandah/.test(name)) return [0.69, 0.81];

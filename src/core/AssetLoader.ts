@@ -10,6 +10,8 @@ export interface ModelManifest {
     porthole: string | null;
     shipyard: string | null;
     clock: string | null;
+    assembly?: string | null;
+    blueprint?: string | null;
   };
 }
 

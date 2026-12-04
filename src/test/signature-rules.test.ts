@@ -12,6 +12,7 @@ describe("Britannia signature sequence",()=>{
   });
   it("ends construction with all parts completed and drawing removed",()=>{
     expect(constructionState(1)).toEqual({progress:1,lines:1,steel:1,plates:1,decks:1,details:1,plan:0});
+    expect(partWindow("Propeller_Starboard",150)[1]).toBeLessThan(1);
   });
   it("opens the gates and floods before Britannia moves",()=>{
     const state=departureState(0.28);expect(state.gate).toBe(1);expect(state.flood).toBe(1);expect(state.distance).toBe(0);

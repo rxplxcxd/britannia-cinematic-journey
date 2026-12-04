@@ -37,12 +37,12 @@ export class Shipyard {
         for (let y = -4; y < 4; y += 0.8) this.box([0.65, 0.08, 0.3], [side * 17.1, y, z + 4], steel);
       }
       // Working galleries with brick foundations, corrugated roof and repeated windows.
-      this.box([24, 13, 116], [side * 46, 10.5, -18], brick);
-      this.box([25.5, 0.8, 120], [side * 46, 17.5, -18], steel);
+      this.box([24, 13, 116], [side * 62, 10.5, -18], brick);
+      this.box([25.5, 0.8, 120], [side * 62, 17.5, -18], steel);
       for (let z = -72; z <= 38; z += 7) {
-        this.box([0.1, 3.5, 4.5], [side * 33.85, 12, z], dark);
-        for (let y = 10.5; y < 14.6; y += 1.1) this.box([0.16, 0.1, 4.5], [side * 33.7, y, z], steel);
-        this.box([0.2, 3.5, 0.1], [side * 33.7, 12, z], steel);
+        this.box([0.1, 3.5, 4.5], [side * 49.85, 12, z], dark);
+        for (let y = 10.5; y < 14.6; y += 1.1) this.box([0.16, 0.1, 4.5], [side * 49.7, y, z], steel);
+        this.box([0.2, 3.5, 0.1], [side * 49.7, 12, z], steel);
       }
       // A gantry assembled from visibly connected structural members.
       for (let z = -58; z <= 48; z += 53) {

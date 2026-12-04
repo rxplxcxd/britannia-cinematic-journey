@@ -1,0 +1,12 @@
+{
+  "sourceSha256": "81224cb4fa5d7186b77489f5b3b7dc41dab4afd8c9b7f05fe6cfa96f3b722f1b",
+  "plankWidthMeters": 0.24,
+  "plankLengthMeters": 3.0,
+  "teakThicknessHistoricalMeters": 0.0508,
+  "plankCounts": {
+    "Deck_Main": 2512,
+    "Deck_Shelter": 1818,
+    "Deck_Upper": 1468
+  },
+  "note": "Visual plank subdivisions clipped to source weather-deck surfaces, not archival plank layout."
+}
