@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project Architecture & Verification Hooks (Britannia)
+
+- **Master Ship Coordinate System:** `1 unit = 1 meter`, bow points `+Z`, stern `-Z`, waterline `y = 0`, LOA `~125.7 m`. Both `src/ship/BritanniaPlaceholder.ts` and incoming Blender GLB models (`public/models/`) follow this exact frame and expose named anchor empties (`ANCHOR_porthole_01`, `ANCHOR_hull_track`, `ANCHOR_deck_entry`, `ANCHOR_interior_door`, `ANCHOR_bow`, `ANCHOR_stern`).
+- **Blender Asset Drop-In Contract:** `src/ship/BritanniaLoader.ts` reads `public/models/manifest.json` so missing GLB files never cause 404 network errors; setting `"shipHigh"` / `"shipPerformance"` in `manifest.json` swaps the placeholder transparently.
+- **Single Per-Frame Stepper:** `src/core/SceneManager.ts` owns all per-frame animation (`ocean`, `sky`, `particles`, `cameraController`, ship buoyancy, `perfMonitor`) inside one R3F `useFrame` hook; React state only switches UI overlays and quality tiers.
+- **Pure-TS Cue State Machine:** `src/presenter/CueController.ts` imports neither React nor Three.js so presentation cue rules stay covered by `src/test/cue-controller.test.ts`.
+- **Dev Verification Hooks:** `src/routes/index.tsx` uses `ssr: false`; `[data-scene-ready="1"]` signals the first rendered frame with the ship mounted. In dev builds, `window.__game` exposes `state`, `next()`, `prev()`, `goToCue(id, instant)`, `goToScene(id, instant)`, `completeTransition()`, `setQuality(tier)`, `sim(seconds)`, and `audio`; URL deep links support `?cue=S01-01`, `?scene=S05`, and `?quality=performance`.

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "coordinateSystem": {
+    "units": "meters",
+    "bowAxis": "+Z",
+    "waterlineY": 0,
+    "expectedLengthMeters": 125.7
+  },
+  "models": {
+    "shipHigh": null,
+    "shipPerformance": null,
+    "porthole": null,
+    "shipyard": null,
+    "clock": null
+  },
+  "note": "Drop Blender GLB exports into public/models/ and set their paths here (e.g. '/models/britannia_high.glb'). While null, BritanniaLoader mounts the modular procedural placeholder."
+}
