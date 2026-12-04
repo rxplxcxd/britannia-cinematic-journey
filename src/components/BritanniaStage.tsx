@@ -180,6 +180,7 @@ export function BritanniaStage() {
     textures: 0,
   });
   const [bloodMix, setBloodMix] = useState(0);
+  const [cameraPace,setCameraPace]=useState(1);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -271,6 +272,7 @@ export function BritanniaStage() {
       seekTransition: (progress: number) => managerRef.current?.timeline.seek(progress),
       pause: (value = true) => {managerRef.current?.setPaused(value);setPaused(value);},
       setQuality: (tier: QualityTier) => setQuality(tier),
+      setCameraPace:(value:number)=>{managerRef.current?.setCameraPace(value);setCameraPace(value);},
       cutaway: (side:"port"|"starboard"|null)=>managerRef.current?.shipPresentation?.setCutaway(side),
       explode: (amount:number)=>managerRef.current?.shipPresentation?.setExplode(amount),
       sim: (seconds: number) => {
@@ -388,6 +390,7 @@ export function BritanniaStage() {
       )}
 
       {showDebug && (
+        <>
         <DebugOverlay
           snapshot={cueSnapshot}
           scenes={cueController.getAllScenes()}
@@ -402,6 +405,12 @@ export function BritanniaStage() {
           onToggleMute={() => setMuted(audio.toggleMute())}
           onClose={() => setShowDebug(false)}
         />
+        {import.meta.env.DEV&&<aside data-ui-panel="true" aria-label="Camera pace tuning" className="britannia-panel fixed bottom-4 right-4 z-40 w-72 p-4 text-foreground">
+          <label className="text-sm" htmlFor="camera-pace">Camera travel time · {cameraPace.toFixed(1)}×</label>
+          <input id="camera-pace" aria-label="Camera travel time" type="range" min=".7" max="2" step=".1" value={cameraPace} className="mt-3 w-full accent-primary" onChange={e=>{const value=Number(e.target.value);setCameraPace(value);managerRef.current?.setCameraPace(value);}}/>
+          <Button variant="outline" size="sm" className="mt-2" onClick={()=>void navigator.clipboard.writeText(JSON.stringify({cameraTravelTimeMultiplier:cameraPace}))}>Copy settings</Button>
+        </aside>}
+        </>
       )}
     </main>
   );

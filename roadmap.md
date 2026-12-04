@@ -2,6 +2,14 @@
 
 Approved workflow: `docs/PRODUCTION_PLAN.md`. Complete acceptance register: `docs/CINEMATIC_REQUIREMENTS.md`.
 
+## Current request — cinematic polish after visual feedback (4 December 02:30 UTC)
+- [x] Keep the physical world chart attached to its v3 table across all map cues; camera films the chart instead of lifting it through the roof.
+- [x] Reduce racing camera speed; use distance-aware timing and evenly traversed paths with quiet arrival holds.
+- [x] Audit structural obstruction along every authored route; add exterior bypasses and reversible local apertures on the same camera. Furniture clearance and visual acceptance remain below.
+- [x] Sample all 21 SPACE entries and intermediate states; test map stability, continuity, timing and passage/reset. Focused passage check repeated after final corridor adjustment.
+- [x] Update production evidence in docs/CAMERA_POLISH_REVIEW.md with honest remaining boundaries.
+- [ ] Final highest-level animation acceptance, furniture clearance and speech-duration tuning: blocked on Gate 5 visual review and presentation-device rehearsal; this revision is not full master-brief completion.
+
 ## Current request — repair continuity and proceed to remaining chapters (Leon, 4 December 01:53 UTC)
 - [x] Diagnose and repair the actual porthole boundary, including near clipping, transformed view and seek/back behavior; visual continuity refinement remains Gate 5 review.
 - [x] Bring construction closer with a ground-level drawing establishment and growing monumental reveal; preserve v3 assembly.

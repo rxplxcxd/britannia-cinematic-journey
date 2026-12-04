@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type gsap from "gsap";
 import type { CameraPose } from "./types";
 import { smooth } from "../cinematic/signatureRules";
+import {CameraRoute} from "./CameraRoute";
 
 /** The only writer of the persistent active camera. Cue producers supply paths, never own cameras. */
 export class CameraController {
@@ -75,6 +76,12 @@ export class CameraController {
   }
 
   getPose():CameraPose{return {position:this.basePosition.toArray() as [number,number,number],lookAt:this.baseLookAt.toArray() as [number,number,number],fov:this.logicalFov,swayAmount:this.swayAmount};}
+
+  createRoute(destinations:CameraPose[],duration:number,interior:boolean){return new CameraRoute(this.entry,this.entryQuaternion,destinations,duration,interior);}
+  sampleRoute(route:CameraRoute,progress:number){
+    const sample=route.sample(progress);this.sampleWorldPose(sample.pose);
+    this.orientation.copy(sample.rotation);
+  }
 
   addPoseToTimeline(tl:gsap.core.Timeline,pose:CameraPose,durationSec:number,ease="power2.inOut",positionLabel:gsap.Position=0) {
     const source=this.entry;

@@ -7,6 +7,7 @@ import {chapterState,legacyDistance,projectMap} from "./narrativeRules";
 import {phase,smooth} from "./signatureRules";
 import {grainTexture,surfaceColor,surfaceCss} from "./palette";
 import photo1958 from "../assets/britannia_1958.jpg.asset.json";
+import {chartPlacement} from "./cameraTravelRules";
 
 /** S03–08 actors coexist in the same scene, sampled by SceneManager's paused GSAP clock. */
 export class NarrativeDirector {
@@ -102,16 +103,12 @@ export class NarrativeDirector {
     this.coast.visible=this.displayed.coast>.001;this.coast.position.set(0,-20*(1-this.displayed.coast),this.originZ);
     this.harbor.visible=this.displayed.harbor>.001;this.harbor.position.set(0,-8*(1-this.displayed.harbor),this.originZ);
     this.rescue.visible=this.displayed.rescue>.001;this.rescue.position.z=this.originZ;
-    if(this.cue==="S04-02"){
-      this.mapScale=this.entryScale+(105-this.entryScale)*phase(p,.04,.85);
-      this.mapHeight=this.entryHeight+(65-this.entryHeight)*phase(p,.04,.85);
-    }else if(this.cue==="S04-03"){this.mapScale=105;this.mapHeight=65;}
-    else if(this.cue==="S05-01"){
-      this.mapScale=this.entryScale+(145-this.entryScale)*phase(p,0,.45);
-      this.mapHeight=this.entryHeight+(95-this.entryHeight)*phase(p,0,.45);
-    }else if(this.cue==="S04-01"){this.mapScale=1;this.mapHeight=0;}
-    this.map.group.position.copy(this.chartOrigin).add(new THREE.Vector3(0,this.mapHeight,0));
-    this.map.group.scale.setScalar(Math.max(.001,this.chartScale*this.mapScale*this.displayed.map));
+    const placement=chartPlacement();this.mapScale=placement.scale;this.mapHeight=placement.height;
+    this.shared.shipRoot.updateWorldMatrix(true,false);
+    this.chartOrigin.copy(this.shared.shipRoot.localToWorld(this.chartLocal.clone()));
+    this.map.group.position.copy(this.chartOrigin);
+    this.map.group.quaternion.copy(this.shared.shipRoot.getWorldQuaternion(new THREE.Quaternion()));
+    this.map.group.scale.setScalar(this.chartScale);
     this.map.sample(this.cue,p);
     this.rain.visible=this.cue.startsWith("S05");this.rain.position.z=this.originZ;
     if(this.cue.startsWith("S08"))this.shared.shipRoot.position.z=this.departureBase+legacyDistance(this.cue,p);
@@ -125,22 +122,20 @@ export class NarrativeDirector {
     this.people.instanceMatrix.needsUpdate=true;
     this.updateCaption();
   }
-  cameraPose(cue:string,p:number):CameraPose|null{
+  waypoints(cue:string):CameraPose[]|null{
     const center=this.chartOrigin.clone();
-    if(cue==="S04-02"||cue==="S04-03"){
-      const progress=cue==="S04-03"?1:phase(p,.04,.85);
-      const height=65*progress,scale=this.chartScale*(1+104*progress);
-      const orbit=cue==="S04-03"?p*.32:0;
-      return {position:[center.x+scale*(.08+orbit),center.y+height+scale*2.5,center.z+scale*.5],lookAt:[center.x,center.y+height,center.z],fov:48,swayAmount:0};
-    }
+    const chart=(x:number,y:number,z:number,fov:number):CameraPose=>({position:[center.x+x,center.y+y,center.z+z],lookAt:center.toArray() as [number,number,number],fov,swayAmount:0});
+    if(cue==="S04-02")return [chart(.12,1.15,.25,72),chart(.06,1.15,.12,74)];
+    if(cue==="S04-03")return [chart(.02,1.15,.12,74),chart(-.04,1.15,.14,74)];
     if(cue==="S05-01"){
-      const [ax,az]=projectMap(45.04,12.76),scale=this.chartScale*105;
-      const focus=phase(p,0,.46),exit=phase(p,.46,1);
-      const mapTarget=new THREE.Vector3(center.x+ax*scale,center.y+65,center.z+az*scale);
-      const destination=new THREE.Vector3(-38,11,this.originZ+96);
-      const camera=new THREE.Vector3(center.x,center.y+65+scale*2.5,center.z+scale*.5).lerp(mapTarget.clone().add(new THREE.Vector3(0,25,25)),focus).lerp(destination,exit);
-      const look=center.clone().add(new THREE.Vector3(0,65,0)).lerp(mapTarget,focus).lerp(new THREE.Vector3(0,9,this.originZ+5),exit);
-      return {position:camera.toArray() as [number,number,number],lookAt:look.toArray() as [number,number,number],fov:48-8*exit,swayAmount:0};
+      const [ax,az]=projectMap(45.04,12.76);
+      return [
+        {position:[center.x+ax*this.chartScale,center.y+.8,center.z+az*this.chartScale+.38],lookAt:[center.x+ax*this.chartScale,center.y,center.z+az*this.chartScale],fov:48,swayAmount:0},
+        chart(-1.8,1,.5,58),
+        {position:[-16,center.y+1,center.z],lookAt:[0,10,center.z],fov:50,swayAmount:0},
+        {position:[-32,13,this.originZ+68],lookAt:[0,9,this.originZ+5],fov:42,swayAmount:0},
+        {position:[-38,11,this.originZ+96],lookAt:[0,9,this.originZ+5],fov:40,swayAmount:0},
+      ];
     }
     return null;
   }
@@ -161,6 +156,6 @@ export class NarrativeDirector {
     this.lightning.position.set(-90,55,this.originZ-100);this.lightning.intensity=flash;
     this.boatGroups.forEach((boat,i)=>{boat.position.y=1+Math.sin(time*.65+i)*.22;boat.rotation.z=Math.sin(time*.45+i)*.045;});
   }
-  getState(){return {cueId:this.cue,progress:this.progress,actors:{...this.displayed},map:this.map.getState(),mapScale:this.mapScale,chartOrigin:this.chartOrigin.toArray(),coastSource:"Natural Earth 1:50m · stylised elevation",rescueBoats:this.boatGroups.length,representativePeople:24,archive1997Ready:false,finalDistance:this.shared.shipRoot.position.z-this.departureBase};}
+  getState(){return {cueId:this.cue,progress:this.progress,actors:{...this.displayed},map:this.map.getState(),mapScale:this.mapScale,mapHeight:this.mapHeight,mapPosition:this.map.group.position.toArray(),mapPhysicalScale:this.map.group.scale.x,chartOrigin:this.chartOrigin.toArray(),coastSource:"Natural Earth 1:50m · stylised elevation",rescueBoats:this.boatGroups.length,representativePeople:24,archive1997Ready:false,finalDistance:this.shared.shipRoot.position.z-this.departureBase};}
   dispose(){this.map.dispose();for(const obj of [this.coast,this.harbor,this.rescue,this.rain,this.caption,this.lightning])obj.removeFromParent();this.geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());}
 }

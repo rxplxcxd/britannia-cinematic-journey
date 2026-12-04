@@ -256,7 +256,7 @@ export function resolveCueChoreography(
     // SCENE 08 – THE LEGACY
     case "s08_final_departure":
       return {
-        camera: { position: [-94, 18, -118], lookAt: [0, 8, 8], fov: 40, swayAmount: 0.3 },
+        camera: { position: [94, 18, -118], lookAt: [0, 8, 8], fov: 40, swayAmount: 0.3 },
         mistVeilMultiplier: 0.72,
         shipOpacityVisibility: true,
         showTitleOverlay: false,
@@ -266,7 +266,7 @@ export function resolveCueChoreography(
       };
     case "s08_final_sentence":
       return {
-        camera: { position: [-140, 24, -185], lookAt: [0, 6, 12], fov: 44, swayAmount: 0.2 },
+        camera: { position: [140, 24, -185], lookAt: [0, 6, 12], fov: 44, swayAmount: 0.2 },
         mistVeilMultiplier: 1.0,
         shipOpacityVisibility: true,
         showTitleOverlay: false,

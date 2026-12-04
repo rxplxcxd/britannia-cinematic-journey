@@ -80,7 +80,7 @@ export class ShipPresentation {
   prepare(cue:string){this.clockEntry=this.clockAngle;this.cue=cue;this.progress=0;this.setCutaway(null);this.setExplode(0);}
   sample(p:number){this.progress=p;this.doorOpen=isRoomCue(this.cue)?phase(p,0,.35):this.cue==="S07-01"?1-phase(p,.6,1):0;}
   update(dt:number) {
-    const inside=isRoomCue(this.cue)&&!(this.cue==="S06-03"&&this.progress>.7)||this.cue==="S04-02"&&this.progress<.45;
+    const inside=isRoomCue(this.cue)&&!(this.cue==="S06-03"&&this.progress>.7)||this.cue==="S05-01"&&this.progress<.38;
     if(this.interiors)this.interiors.visible=inside||this.cutaway!==null||this.explode>0;
     this.lights.visible=inside||this.cutaway!==null;
     const room=this.cue==="S03-02"?"ANCHOR_int_crew_mess":this.cue.startsWith("S04")?"ANCHOR_chart_table":"ANCHOR_int_drawing_room";
@@ -100,35 +100,50 @@ export class ShipPresentation {
     };
     const filter=(nodes:(CameraPose|null)[])=>nodes.filter((n):n is CameraPose=>n!==null);
     if(cue==="S03-01")return filter([
-      pose("ANCHOR_interior_door",[13,1,14],[0,0,0]),
-      pose("ANCHOR_interior_door",[2,0,0],[-3,0,0]),
-      pose("ANCHOR_int_vestibule",[1,0,-.8],[0,0,-5]),
-      pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,-6]),
-      pose("ANCHOR_int_dining_room",[4.2,-.1,-3],[0,-.6,4]),
-      pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,-6]),
-      pose("ANCHOR_int_drawing_room",[1.4,-.25,-1],[0,-.6,3]),
+      pose("ANCHOR_interior_door",[16,6,25],[0,0,0]),
+      pose("ANCHOR_interior_door",[4,.4,0],[-3,.4,0]),
+      pose("ANCHOR_int_vestibule",[1.5,0,0],[0,0,-5]),
+      pose("ANCHOR_int_anteroom",[0,0,0],[3.7,0,-5]),
+      pose("ANCHOR_int_drawing_room",[3.7,0,2.7],[0,-.3,0]),
+      pose("ANCHOR_int_drawing_room",[3.2,0,-.4],[0,-.6,2]),
     ]);
     if(cue==="S03-02")return filter([
-      pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,5]),pose("ANCHOR_int_corridor_start",[0,0,0],[0,0,8]),
+      pose("ANCHOR_int_drawing_room",[3.7,0,2.7],[3.7,0,5]),
+      pose("ANCHOR_int_anteroom",[0,0,0],[0,0,5]),pose("ANCHOR_int_vestibule",[0,0,0],[0,0,5]),
+      pose("ANCHOR_int_dining_room",[3.6,-.1,0],[0,-.5,-5]),pose("ANCHOR_int_dining_room",[3.6,-.1,8],[0,-.3,8]),
+      pose("ANCHOR_int_corridor_start",[0,0,0],[0,0,8]),
       pose("ANCHOR_int_corridor_end",[0,0,0],[0,0,8]),pose("ANCHOR_int_crew_mess",[0,0,-3],[0,-.2,3]),
     ]);
-    if(cue==="S03-03"||cue==="S06-01")return filter([
-      pose("ANCHOR_interior_door",[3,0,0],[-3,0,0]),pose("ANCHOR_int_vestibule",[0,0,0],[0,0,-7]),
-      pose("ANCHOR_int_drawing_room",[0,0,-3],[0,-.1,4]),pose("ANCHOR_clock",[0,.02,-1.8],[0,0,0],43),
+    if(cue==="S03-03")return filter([
+      pose("ANCHOR_int_corridor_end",[0,0,0],[0,0,-8]),pose("ANCHOR_int_corridor_start",[0,0,0],[0,0,-8]),
+      pose("ANCHOR_int_dining_room",[3.6,-.1,8],[0,-.3,-8]),pose("ANCHOR_int_dining_room",[3.6,-.1,0],[0,-.3,-5]),
+      pose("ANCHOR_int_vestibule",[0,0,0],[0,0,-7]),pose("ANCHOR_int_anteroom",[0,0,0],[3.7,0,-5]),
+      pose("ANCHOR_int_drawing_room",[3.7,0,2.7],[0,-.3,0]),pose("ANCHOR_clock",[0,.02,-1.8],[0,0,0],43),
+    ]);
+    if(cue==="S06-01")return filter([
+      pose("ANCHOR_bow",[-26,8,23],[0,0,0]),pose("ANCHOR_bow",[26,8,23],[0,0,0]),
+      pose("ANCHOR_interior_door",[16,6,15],[0,0,0]),pose("ANCHOR_interior_door",[4,.4,0],[-3,.4,0]),
+      pose("ANCHOR_int_vestibule",[1.5,0,0],[0,0,-7]),pose("ANCHOR_int_anteroom",[0,0,0],[3.7,0,-5]),
+      pose("ANCHOR_int_drawing_room",[3.7,0,2.7],[0,-.3,0]),pose("ANCHOR_clock",[0,.02,-1.8],[0,0,0],43),
     ]);
     if(cue==="S06-02")return filter([pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],40)]);
     if(cue==="S06-03")return filter([
       pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],32),
-      pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],32),
-      pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,7]),
-      pose("ANCHOR_int_vestibule",[1,0,0],[7,0,0]),
-      pose("ANCHOR_interior_door",[2,0,0],[0,0,-8]),
-      pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
+      pose("ANCHOR_int_drawing_room",[3.7,0,2.7],[3.7,0,5]),
+      pose("ANCHOR_int_anteroom",[0,0,0],[0,0,7]),
+      pose("ANCHOR_int_vestibule",[1.5,0,0],[7,0,0]),
+      pose("ANCHOR_interior_door",[4,.4,0],[0,.4,0]),
+      pose("ANCHOR_interior_door",[18,8,10],[0,0,0]),
       pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
     ]);
-    if(cue==="S04-01")return filter([pose("ANCHOR_int_vestibule",[0,0,0],[0,0,8]),pose("ANCHOR_int_wheelhouse",[0,0,0],[0,0,5]),pose("ANCHOR_chart_table",[0,1.1,-1.2],[0,0,0],46)]);
+    if(cue==="S04-01")return filter([
+      pose("ANCHOR_int_drawing_room",[3.7,0,2.7],[3.7,0,5]),pose("ANCHOR_int_anteroom",[0,0,0],[0,0,7]),
+      pose("ANCHOR_int_vestibule",[1.5,0,0],[7,0,0]),pose("ANCHOR_interior_door",[4,.4,0],[0,.4,0]),
+      pose("ANCHOR_interior_door",[12,4,12],[0,2,10]),
+      pose("ANCHOR_chart_table",[16,1.5,0],[0,0,0]),pose("ANCHOR_chart_table",[2.1,1.15,.7],[0,0,0],57),
+      pose("ANCHOR_chart_table",[.12,1.15,.25],[0,0,0],72),
+    ]);
     if(cue==="S07-01")return filter([
-      pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
       pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
       pose("ANCHOR_bow",[60,38,50],[0,2,-56],42),
     ]);

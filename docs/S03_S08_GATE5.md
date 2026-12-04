@@ -6,13 +6,15 @@
 
 - **S01/S02 correction:** proper non-mirrored aperture rotation, 4 mm near plane, glass effects fade at the boundary, no cue-entry mutation on seek. Near-floor blueprint composition rises with v3 construction; model-derived assembly stays intact. Rigging visibility is reapplied even when the assembly pass re-enables modules.
 - **S03:** v3 drawing/dining/crew rooms, corridors and state-entrance articulation on the shared ship. Same physical clock advances monotonically. No procedural replacement of the supplied room geometry.
-- **S04:** Natural Earth geographic land on the physical v3 chart, raised cartographic world, progressively drawn source-supported links, dated port markers, counters with source-checked values, unaltered 1958 IJmuiden photograph at its historic node. Two verified schematic links do not represent the complete global voyage network.
+- **S04:** Natural Earth geographic land on the physical v3 chart table, progressively drawn source-supported links, dated port markers, counters with source-checked values, unaltered 1958 IJmuiden photograph at its historic node. The 02:30 camera-polish revision removes the raised/expanded chart world. Two verified schematic links do not represent the complete global voyage network.
 - **S05:** geographically clipped Aden coast with explicitly stylized elevation, red-water/weather metaphor, rain/lightning, v3-derived launch silhouettes and representative passengers, selected 450/209 evacuation figures. No invented insignia or casualty total.
 - **S06:** same clock slows from its actual entry angle to supplied 15:01 rest; camera exits the room into a bow three-quarter aerial before the unaltered supplied Crown/MOD/OGL original develops. Attribution stays visible. The original is not cropped, recolored, AI-animated or confused with the 1958 image.
 - **S07:** archive opacity and camera are inherited, original photo gives way to the same ship and stylized Leith quays/gangway under brighter light. Arrival and visitor opening have separate dates.
 - **S08:** same ship moves 260 m during departure and another 150 m through the closing cue; moving wake follows. Final sentence is alone; ship visibility never switches off.
 
 ## Architecture and reset
+
+Later camera corrections and their separate visual review are recorded in [CAMERA_POLISH_REVIEW.md](CAMERA_POLISH_REVIEW.md); the earlier evidence register below remains dated evidence, not final acceptance of every transition.
 
 No Canvas replacement, new active camera, React frame state or competing render loop. CameraController remains the sole active-camera writer; NarrativeDirector and ArchiveMoment are sampled on the existing paused GSAP timeline. SceneManager updates ocean/cloud ambience while presenter pause holds narrative progress, camera and clock. Actors retain entry visibility for overlap; reset to S01 returns map/coast/rescue/quays/archive to zero.
 

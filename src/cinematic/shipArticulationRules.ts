@@ -6,7 +6,7 @@ export function clockTravel(cue:string,progress:number,time:number) {
   return time*Math.PI/1800;
 }
 export function clockApproach(start:number,progress:number){return start*((1-clamp01(progress))**3);}
-export function isRoomCue(cue:string){return cue.startsWith("S03")||cue.startsWith("S06")||cue==="S04-01";}
+export function isRoomCue(cue:string){return cue.startsWith("S03")||cue.startsWith("S06")||cue.startsWith("S04");}
 export function assemblyExplodeOffset(value:unknown,amount:number):[number,number,number] {
   if(amount<=0)return [0,0,0];
   const v=Array.isArray(value)?value:[];

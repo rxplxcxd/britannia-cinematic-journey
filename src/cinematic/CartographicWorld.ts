@@ -4,7 +4,7 @@ import {DOCUMENTED_LINKS,DOCUMENTED_PORTS,HISTORICAL_FACTS,projectMap} from "./n
 import {grainTexture,surfaceColor,surfaceCss} from "./palette";
 import {phase} from "./signatureRules";
 
-/** One physical chart grows from the v3 table into a raised nautical cartographic environment. */
+/** Geographic ink, routes and statistics remain on the v3 chart table. */
 export class CartographicWorld {
   readonly group=new THREE.Group();
   private geometries:THREE.BufferGeometry[]=[];
@@ -12,13 +12,13 @@ export class CartographicWorld {
   private textures:THREE.Texture[]=[];
   private routes:THREE.Line[]=[];
   private markers:THREE.Mesh[]=[];
-  private labels:THREE.Sprite[]=[];
+  private labels:THREE.Mesh[]=[];
   private stats:THREE.Mesh;
   private statsCanvas:HTMLCanvasElement;
   private statsTexture:THREE.CanvasTexture;
   private statsStep=-1;
   private statsMaterial:THREE.MeshBasicMaterial;
-  private caption:THREE.Sprite;
+  private caption:THREE.Mesh;
   private photo:THREE.Mesh;
   private photoMaterial:THREE.MeshBasicMaterial;
   private photoReady=false;
@@ -39,7 +39,7 @@ export class CartographicWorld {
     for(const port of DOCUMENTED_PORTS){
       const [x,z]=projectMap(port.lon,port.lat);
       const marker=new THREE.Mesh(markerGeo,markerMat);marker.position.set(x,.035,z);this.markers.push(marker);this.group.add(marker);
-      const label=this.label(port.label);label.position.set(x,.11,z);label.scale.set(.31,.055,1);this.labels.push(label);this.group.add(label);
+      const label=this.label(port.label);label.position.set(x,.03,z);label.scale.set(.31,.055,1);this.labels.push(label);this.group.add(label);
     }
     for(const link of DOCUMENTED_LINKS){
       const a=DOCUMENTED_PORTS.find(port=>port.id===link.from),b=DOCUMENTED_PORTS.find(port=>port.id===link.to);if(!a||!b)continue;
@@ -48,13 +48,13 @@ export class CartographicWorld {
       const lineMat=new THREE.LineBasicMaterial({color:surfaceColor("brass")});this.materials.push(lineMat);
       const line=new THREE.Line(this.own(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80))),lineMat);this.routes.push(line);this.group.add(line);
     }
-    this.caption=this.label("Selected documented journeys · not a complete itinerary");this.caption.position.set(0,.075,.72);this.caption.scale.set(2.3,.065,1);this.group.add(this.caption);
+    this.caption=this.label("Selected documented journeys · not a complete itinerary");this.caption.position.set(0,.025,.72);this.caption.scale.set(2.3,.065,1);this.group.add(this.caption);
     this.statsCanvas=document.createElement("canvas");this.statsCanvas.width=1400;this.statsCanvas.height=220;
     this.statsTexture=new THREE.CanvasTexture(this.statsCanvas);this.statsTexture.colorSpace=THREE.SRGBColorSpace;this.textures.push(this.statsTexture);
     this.statsMaterial=new THREE.MeshBasicMaterial({map:this.statsTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});this.materials.push(this.statsMaterial);
     this.stats=new THREE.Mesh(this.own(new THREE.PlaneGeometry(2.6,.4)),this.statsMaterial);this.stats.rotation.x=-Math.PI/2;this.stats.position.set(0,.08,.5);this.group.add(this.stats);
     this.photoMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide});this.materials.push(this.photoMaterial);
-    this.photo=new THREE.Mesh(this.own(new THREE.PlaneGeometry(.58,.39)),this.photoMaterial);this.photo.position.set(-1.13,.22,-.48);this.photo.rotation.x=-Math.PI/2;this.group.add(this.photo);
+    this.photo=new THREE.Mesh(this.own(new THREE.PlaneGeometry(.58,.39)),this.photoMaterial);this.photo.position.set(-1.13,.025,-.48);this.photo.rotation.x=-Math.PI/2;this.group.add(this.photo);
     new THREE.TextureLoader().load(photoUrl,texture=>{texture.colorSpace=THREE.SRGBColorSpace;this.textures.push(texture);this.photoMaterial.map=texture;this.photoMaterial.needsUpdate=true;this.photoReady=true;});
   }
   private own<T extends THREE.BufferGeometry>(geo:T){this.geometries.push(geo);return geo;}
@@ -62,7 +62,8 @@ export class CartographicWorld {
     const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=128;const ctx=canvas.getContext("2d");
     if(ctx){ctx.fillStyle=surfaceCss("shadow");ctx.font="44px Georgia";ctx.textAlign="center";ctx.fillText(text,700,78);}
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;this.textures.push(texture);
-    const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});this.materials.push(material);return new THREE.Sprite(material);
+    const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide});this.materials.push(material);
+    const label=new THREE.Mesh(this.own(new THREE.PlaneGeometry(1,1)),material);label.rotation.x=-Math.PI/2;return label;
   }
   sample(cue:string,p:number){
     const routeProgress=cue==="S04-02"?phase(p,.08,.95):cue==="S04-03"||cue.startsWith("S05")?1:0;

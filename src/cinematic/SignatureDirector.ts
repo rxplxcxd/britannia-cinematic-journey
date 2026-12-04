@@ -113,7 +113,7 @@ export class SignatureDirector {
       if(this.cueId==="S01-01")this.move({position:[82*side,28,118],lookAt:[0,14,0],fov:42},progress);
       if(this.cueId==="S01-02") {
         const track=this.shared.anchors.get("ANCHOR_hull_track_start");
-        const start:Point3=track?[track.position.x+side*7,track.position.y+3,track.position.z-16]:[side*21,8,-52];
+        const start:Point3=track?[side*(Math.abs(track.position.x)+7),track.position.y+3,track.position.z-16]:[side*21,8,-52];
         if(progress<0.48) this.move({position:start,lookAt:[0,8,-12],fov:42},progress/0.48);
         else {
           const p=smooth((progress-0.48)/0.52);
@@ -137,7 +137,7 @@ export class SignatureDirector {
         const entry=throughGlass([anchor[0]+side*0.018,anchor[1],anchor[2]],anchor,side);
         // The same rigid rotation as the live render. Pure sampling makes crossing reversible.
         const p=smooth(q);
-        const position=cubic(entry,[0,18,104],[12,16,75],[12,-2.8,76],p);
+        const position=cubic(entry,[0,18,82],[12,16,75],[12,-2.8,76],p);
         const lookAt=mixPoint([0,10,107.018],[0,-4.4,24],p);
         if(this.portalEntry&&!this.instant)this.controller.sampleWorldPose({position,lookAt,fov:32+16*p,swayAmount:0});
         else this.pose(position,lookAt,32+16*p);

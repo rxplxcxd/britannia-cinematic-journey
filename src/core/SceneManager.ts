@@ -19,6 +19,9 @@ import { ShipPresentation } from "../cinematic/ShipPresentation";
 import {isRoomCue} from "../cinematic/shipArticulationRules";
 import {NarrativeDirector} from "../cinematic/NarrativeDirector";
 import {ArchiveMoment} from "../cinematic/ArchiveMoment";
+import {StructuralPassage} from "../cinematic/StructuralPassage";
+import {travelProgress,minimumCueDuration} from "../cinematic/cameraTravelRules";
+import type {CameraRoute} from "./CameraRoute";
 
 export interface StageOverlayState {
   showTitleOverlay: boolean;
@@ -50,6 +53,10 @@ export class SceneManager {
   private assemblyAsset: THREE.Group | undefined;
   private blueprint:number[]|undefined;
   shipPresentation:ShipPresentation|null=null;
+  private passages:StructuralPassage|null=null;
+  private activeRoute:CameraRoute|null=null;
+  private effectiveDuration=0;
+  private paceMultiplier=1;
 
   private readonly scene: THREE.Scene;
   private readonly renderer: THREE.WebGLRenderer;
@@ -143,6 +150,7 @@ export class SceneManager {
     }
     this.shipPresentation=new ShipPresentation(this.shared);
     this.signature.rebuildShip(this.assemblyAsset,this.blueprint);
+    this.passages=new StructuralPassage(this.shared.shipRoot);
     this.narrative.rebuildShip();
     this.archive.rebuildShip();
     this.shipPresentation.prepare(this.cueController.snapshot().cue.id);
@@ -170,9 +178,12 @@ export class SceneManager {
     if (this.disposed) return;
     if (oldPath !== result.modelPath) {
       const pose=this.cameraController.getPose();
+      this.passages?.dispose();
       this.shipPresentation?.dispose();
       this.shipPresentation=new ShipPresentation(this.shared);
       this.signature.rebuildShip(this.assemblyAsset,this.blueprint);
+      this.passages=new StructuralPassage(this.shared.shipRoot);
+      this.passages.prepare(this.activeRoute);
       this.narrative.rebuildShip();
       this.archive.rebuildShip();
       this.narrative.sample(this.timeline.progress());
@@ -207,7 +218,7 @@ export class SceneManager {
       choreo.camera.position[2] += z;
       choreo.camera.lookAt[2] += z;
     }
-    const duration = instant ? 0.001 : Math.max(1.2, snapshot.cue.expectedDurationSec);
+    let duration = instant ? 0.001 : minimumCueDuration(snapshot.cue.id,snapshot.cue.expectedDurationSec);
 
     this.shared.shipRoot.visible = true;
     this.buoyancyScale = choreo.buoyancyScale;
@@ -217,6 +228,24 @@ export class SceneManager {
     this.narrative.prepare(snapshot.cue.id,instant);
     this.archive.prepare(snapshot.cue.id);
     const signatureCue = this.signature.handles(snapshot.cue.id);
+    const path=this.narrative.waypoints(snapshot.cue.id)??this.shipPresentation?.waypoints(snapshot.cue.id);
+    this.activeRoute=null;
+    if(!signatureCue){
+      const nodes=path?.length?path:[choreo.camera];
+      // Exterior side changes round the bow, never take the shortcut through the hull.
+      if(!path){
+        const entry=this.cameraController.getPose(),end=choreo.camera,z=this.shared.shipRoot.position.z;
+        if(entry.position[0]*end.position[0]<0){
+          nodes.unshift({position:[Math.sign(end.position[0])*38,Math.max(18,end.position[1]),z+92],lookAt:[0,10,z+30],fov:44,swayAmount:0});
+          nodes.unshift({position:[Math.sign(entry.position[0])*38,Math.max(18,entry.position[1]),z+92],lookAt:[0,10,z+30],fov:44,swayAmount:0});
+        }
+      }
+      const interior=isRoomCue(snapshot.cue.id)&&nodes.every(n=>Math.abs(n.position[0])<12);
+      this.activeRoute=this.cameraController.createRoute(nodes,duration,interior);
+      if(!instant)duration=this.activeRoute.duration;
+    }
+    if(!instant)duration*=this.paceMultiplier;
+    this.effectiveDuration=duration;this.passages?.prepare(instant?null:this.activeRoute);
 
     this.overlayState = {
       ...this.overlayState,
@@ -234,17 +263,10 @@ export class SceneManager {
           const progress = {value: instant ? 1 : 0};
           tl.to(progress, {value: 1, duration, ease: "none", onUpdate: () => this.signature.sample(progress.value)}, 0);
         } else if (instant) {
-          const path=this.shipPresentation?.waypoints(snapshot.cue.id);
-          this.cameraController.applyPoseInstant(this.narrative.cameraPose(snapshot.cue.id,1)??path?.at(-1)??choreo.camera);
-        } else if(this.narrative.cameraPose(snapshot.cue.id,0)) {
-          const progress={p:0};tl.to(progress,{p:1,duration,ease:"none",onUpdate:()=>{
-            const pose=this.narrative.cameraPose(snapshot.cue.id,progress.p);
-            if(pose)this.cameraController.samplePath(pose,progress.p);
-          }},0);
-        } else {
-          const path=this.shipPresentation?.waypoints(snapshot.cue.id);
-          if(path?.length)this.cameraController.addWaypointsToTimeline(tl,path,duration);
-          else this.cameraController.addPoseToTimeline(tl, choreo.camera, duration, choreo.ease, 0);
+          this.cameraController.applyPoseInstant(path?.at(-1)??choreo.camera);
+        } else if(this.activeRoute) {
+          const route=this.activeRoute,progress={p:0};
+          tl.to(progress,{p:1,duration,ease:"none",onUpdate:()=>this.cameraController.sampleRoute(route,progress.p)},0);
         }
         const roomProgress={p:0};tl.to(roomProgress,{p:1,duration,ease:"none",onUpdate:()=>{this.shipPresentation?.sample(roomProgress.p);this.signature.sampleEnvironment(roomProgress.p);this.narrative.sample(roomProgress.p);this.archive.sample(roomProgress.p);}},0);
       },
@@ -278,11 +300,12 @@ export class SceneManager {
     this.sky.update(this.elapsedSec);
     if (!paused) this.particles.update(dt);
     this.cameraController.update(this.elapsedSec);
+    this.passages?.sample(travelProgress(this.timeline.progress()),this.timeline.progress()>=.99);
     if (!paused) this.signature.update(this.elapsedSec);
     this.shipPresentation?.update(paused?0:dt);
     this.narrative.update(this.elapsedSec);
     this.archive.update(this.elapsedSec);
-    const room=isRoomCue(cueId)&&!(cueId==="S06-03"&&this.timeline.progress()>.7)||cueId==="S04-02"&&this.timeline.progress()<.35;
+    const room=isRoomCue(cueId)&&!(cueId==="S06-03"&&this.timeline.progress()>.7)||cueId==="S05-01"&&this.timeline.progress()<.38;
     const environmentScale=room?1-THREE.MathUtils.smoothstep(this.timeline.progress(),0.1,0.65):1;
     this.lighting.group.traverse(object=>{if(object instanceof THREE.Light){
       if(object.userData["roomBaseIntensity"]===undefined)object.userData["roomBaseIntensity"]=object.intensity;
@@ -317,6 +340,7 @@ export class SceneManager {
       shipSource: this.shared.getShipSource(),
       anchors: Array.from(this.shared.anchors.keys()),
       camera: this.cameraController.getState(),
+      cameraTravel:{duration:this.effectiveDuration,paceMultiplier:this.paceMultiplier,length:this.activeRoute?.length??0,passages:this.passages?.getState()},
       perf: this.perfMonitor.snapshot(),
       audio: this.audio.getMeters(),
       paused: this.timeline.isPaused(),
@@ -335,6 +359,7 @@ export class SceneManager {
     }
     this.timeline.dispose();
     this.cameraController.dispose();
+    this.passages?.dispose();
     this.signature.dispose();
     this.narrative.dispose();
     this.archive.dispose();
@@ -351,4 +376,5 @@ export class SceneManager {
     this.timeline.setPaused(paused);
     this.audio.setPaused(paused);
   }
+  setCameraPace(value:number){this.paceMultiplier=Math.max(.7,Math.min(2,value));}
 }
