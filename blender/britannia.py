@@ -298,7 +298,7 @@ def build():
         res = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
         bmesh.ops.scale(bm, vec=(1.15, 4.0, 1.1), verts=bm.verts)
         bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=(0, 0, 0.0), plane_no=(0, 0, 1), clear_outer=True)
-        bmesh.ops.translate(bm, verts=bm.verts, vec=(side*5.6, Y(s), D+6.9))
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(side*5.6, Y(s), D+7.6))
         new_obj(f"Boat_{k+1}", bm, [M['white'] if k>1 else M['navy']], root)
 
     # Railings: stanchions + 3 rails along main deck edge, shelter deck and upper deck
@@ -340,6 +340,46 @@ def build():
         new_obj(f"Propeller_{'S' if side>0 else 'P'}", bm, [M['brass']], root)
     rounded_box("Rudder", 0.035, 0.06, 0.4, -4.2, 3.8, [M['red']], root, front_round=False, aft_round=False)
 
+
+    # ---- v2 details: rigging, davits, bridge details, flagstaffs
+    bm = bmesh.new()
+    def line(a, b, r=0.025):
+        a, b = Vector(a), Vector(b); ax = b-a
+        res = bmesh.ops.create_cone(bm, cap_ends=False, segments=4, radius1=r, radius2=r, depth=ax.length)
+        q = ax.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((a+b)/2) @ q, verts=res['verts'])
+    rk = math.tan(math.radians(4))
+    def mtop(s, top, base): return (0, Y(s) + rk*(top-base), top)
+    fore, main, miz = mtop(0.64, 31.5, D+5.4), mtop(0.37, 36.0, D+5.4), mtop(0.17, 29.0, D+5.4)
+    line(fore, (0, Y(0.995), deck_z(0.995)+0.8))           # forestay to stem
+    line((0, fore[1], fore[2]-1.0), (0, main[1], main[2]-5))  # triatic stays
+    line((0, main[1], main[2]-1.0), (0, miz[1], miz[2]-1))
+    line(miz, (0, Y(0.01), deck_z(0.01)+1.0))              # backstay to stern
+    for side in (1, -1):                                   # shrouds
+        for top, s in ((fore, 0.64), (main, 0.37), (miz, 0.17)):
+            for ds in (-0.012, 0.012):
+                line((0, top[1], top[2]-top[2]*0.25), (side*6.2, Y(s+ds), D+5.5), 0.02)
+    # dressing lines (signal halyards) along yards
+    new_obj("Rigging", bm, [M['black']], root)
+
+    # davits for the boats
+    bm = bmesh.new()
+    for s, side in [(0.42, 1), (0.42, -1), (0.56, 1), (0.56, -1)]:
+        for ds in (-2.6/L, 2.6/L):
+            y = Y(s+ds); base = Vector((side*5.4, y, D+5.49))
+            pts = [base + Vector((side*0.25*math.sin(math.pi*t*0.6), 0, 3.0*t)) for t in [i/6 for i in range(7)]]
+            for a, b in zip(pts, pts[1:]): line(a, b, 0.09)
+    new_obj("Davits", bm, [M['white']], root)
+
+    # bridge: front visor band + roof instruments + compass platform
+    rounded_box("Bridge_Visor", 0.728, 0.735, 11.2, D+7.55, 0.18, [M['brass']], root, aft_round=False, front_round=False)
+    cyl("Compass_Binnacle", (0, Y(0.70), D+8.14), (0, Y(0.70), D+9.0), 0.35, 0.3, 12, [M['brass']], root)
+    cyl("Flagstaff_Jack", (0, Y(0.985), deck_z(0.985)), (0, Y(0.99), deck_z(0.985)+5.0), 0.06, 0.03, 6, [M['varnish']], root)
+    cyl("Flagstaff_Ensign", (0, Y(0.015), deck_z(0.015)), (0, Y(0.005), deck_z(0.015)+6.0), 0.07, 0.03, 6, [M['varnish']], root)
+    # anchors at hawse pipes
+    for side in (1, -1):
+        s0 = 0.93; z0 = deck_z(s0) - 2.2
+        cyl(f"Anchor_{'S' if side>0 else 'P'}", (side*(section_hb(s0, z0)+0.1), Y(s0), z0+0.6), (side*(section_hb(s0, z0)+0.1), Y(s0), z0-1.2), 0.18, 0.12, 8, [M['black']], root)
     # Anchors for camera choreography
     for name, loc in {
         "ANCHOR_hull_track_start": (14, Y(0.15), 3.0),
