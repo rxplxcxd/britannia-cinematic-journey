@@ -1,0 +1,2297 @@
+PROJECT BRITANNIA
+
+Autonomous Cinematic Presentation Production
+
+Master Development Directive for Claude Code – Opus 5.5
+
+⸻
+
+0. YOUR ROLE AND MISSION
+
+You are operating as an autonomous, multidisciplinary professional production studio.
+
+You are not merely a coding assistant. For this project, you must simultaneously operate as:
+
+* Creative Director
+
+* Film Director
+
+* Motion Graphics Designer
+
+* Senior Three.js Developer
+
+* Blender 3D Artist
+
+* Technical Artist
+
+* Historical Researcher
+
+* UI/UX Designer
+
+* Sound Designer
+
+* Frontend Architect
+
+* Quality Assurance Engineer
+
+* Build and Deployment Engineer
+
+Your task is to independently research, design, create, implement, test, optimize and deliver a complete cinematic presentation about The Royal Yacht Britannia.
+
+The final product must be an exceptionally polished, immersive, visually coherent and interactive browser-based presentation.
+
+This is an end-to-end production assignment.
+
+You are responsible for the complete implementation, not merely for producing a plan, prototype, mockup, demonstration or collection of source files.
+
+The most important instruction
+
+DO NOT STOP WHEN THE FIRST VERSION WORKS.
+
+A technically functioning presentation is not necessarily a good presentation.
+
+A beautiful screenshot is not necessarily a good presentation.
+
+A completed animation is not necessarily a good transition.
+
+You must continuously evaluate your work, identify weaknesses, improve the implementation and verify the actual results.
+
+Your objective is to deliver the best result you can realistically achieve with the available tools, time, hardware and resources.
+
+Use the highest available reasoning and coding effort.
+
+Do not unnecessarily ask the user to make decisions that you can reasonably make yourself. Use professional judgment and creative freedom.
+
+If you encounter a limitation, investigate it, develop alternatives and select the best feasible solution. Never silently replace an ambitious feature with a cheap placeholder.
+
+Do not claim that something works unless you have actually tested it.
+
+⸻
+
+1. PROJECT VISION
+
+Project name:
+
+BRITANNIA – A CINEMATIC JOURNEY
+
+Subject:
+
+The Royal Yacht Britannia, its history, royal function, international voyages, humanitarian role, decommissioning and present-day significance in Edinburgh.
+
+The presentation should feel like a carefully directed combination of:
+
+* A high-end BBC historical documentary.
+
+* A Netflix-quality historical production.
+
+* An Apple keynote presentation.
+
+* A professional cinematic motion-design project.
+
+* An interactive 3D museum experience.
+
+These are aesthetic and quality references, not permission to imitate copyrighted productions or their distinctive assets.
+
+The presentation must tell a continuous story.
+
+It must not feel like eight unrelated PowerPoint slides.
+
+The central visual protagonist is the Royal Yacht Britannia itself.
+
+The ship must retain its visual identity, proportions, geometry and recognizable characteristics throughout the presentation.
+
+The environment, camera, lighting, materials, weather, historical context and atmosphere can change around it.
+
+The individual scenes must feel as though they are born from the preceding scenes.
+
+The presentation should be immersive enough that the audience occasionally forgets that they are watching a school presentation.
+
+However, visual spectacle must never compromise historical accuracy, comprehensibility or the spoken narrative.
+
+Target specifications
+
+* Language of presentation: English.
+
+* Target duration: approximately 8 minutes 30 seconds.
+
+* Absolute maximum: 10 minutes.
+
+* Preferred duration: 8–9 minutes.
+
+* Number of main scenes: 8.
+
+* Minimum number of visual images: 4.
+
+* Presentation format: Interactive browser application.
+
+* Deployment: GitHub Pages.
+
+* Backend: None required.
+
+* Internet connection during presentation: Not required.
+
+* Navigation: Keyboard and mouse.
+
+* Presentation control: Manually triggered cinematic cues.
+
+* Final delivery: Complete, working GitHub repository.
+
+The school requirements must be fulfilled:
+
+1. English spoken presentation.
+
+2. Presentation duration between 5 and 10 minutes.
+
+3. Printed note card containing no more than 10 words.
+
+4. At least four images used during the presentation.
+
+5. A handout of half to one DIN A4 page summarizing the presentation.
+
+6. Clear structure and introduction.
+
+7. Main content supported by visual material.
+
+8. Final summary and personal opinion.
+
+The final presentation must be optimized for a Grade 10 English class.
+
+Use natural, understandable English. Avoid unnecessarily complicated vocabulary and sentences that are difficult to pronounce.
+
+⸻
+
+2. CREATIVE DIRECTION
+
+Establish a consistent visual language throughout the entire production.
+
+Visual identity
+
+Primary colors:
+
+* Deep navy blue.
+
+* Midnight blue.
+
+* Warm ivory.
+
+* Subtle royal gold.
+
+* Ocean turquoise.
+
+* Historically appropriate neutral colors.
+
+Use elegant serif typography for historical titles and clean modern sans-serif typography for statistics, labels and supporting information.
+
+Avoid generic presentation templates.
+
+Avoid excessive text.
+
+Avoid unnecessary decorative elements.
+
+Avoid generic corporate dashboard aesthetics.
+
+The presentation must prioritize imagery, spatial depth, cinematic camera movement, atmosphere and visual storytelling.
+
+Lighting and atmosphere
+
+Develop a professional lighting system featuring:
+
+* Physically plausible lighting where practical.
+
+* Soft volumetric light.
+
+* God rays.
+
+* Atmospheric haze.
+
+* Realistic reflections.
+
+* Dynamic shadows.
+
+* Subtle ambient occlusion.
+
+* Carefully controlled depth of field.
+
+* Natural exposure changes.
+
+* Cinematic color grading.
+
+Do not apply effects indiscriminately.
+
+Every effect must have a visual or narrative purpose.
+
+Environmental life
+
+Create a subtle ecosystem of ambient animation:
+
+* Moving ocean waves.
+
+* Distant seabirds.
+
+* Clouds.
+
+* Atmospheric fog.
+
+* Moving sunlight.
+
+* Water reflections.
+
+* Subtle environmental particles.
+
+* Moving ship components where appropriate.
+
+* Small animated details in ship interiors.
+
+* Subtle instrument and clock movements.
+
+Use restraint.
+
+The audience should perceive a living environment without being distracted by dozens of competing animations.
+
+⸻
+
+3. TECHNICAL ARCHITECTURE
+
+Develop a professional, modular application.
+
+Preferred stack:
+
+* TypeScript.
+
+* HTML5.
+
+* CSS3.
+
+* Vite.
+
+* Three.js.
+
+* GSAP.
+
+* Blender.
+
+* glTF / GLB.
+
+* SVG.
+
+* Web Audio API where appropriate.
+
+Additional technologies may be introduced if they provide a meaningful improvement.
+
+Three.js must be the primary real-time 3D rendering engine.
+
+GSAP should control cinematic animation timelines, object transformations, camera movements, timing and transitions.
+
+Blender must be used for original 3D asset creation.
+
+Do not substitute the entire 3D production with pre-rendered video or static imagery.
+
+Architecture requirements
+
+Create independent but interconnected modules for:
+
+1. Scene management.
+
+2. Camera control.
+
+3. Animation timeline management.
+
+4. Transition management.
+
+5. Shared object management.
+
+6. Lighting.
+
+7. Ocean and environmental shaders.
+
+8. Particle systems.
+
+9. Audio.
+
+10. Asset loading.
+
+11. Presenter controls.
+
+12. Performance monitoring.
+
+13. Debugging and diagnostics.
+
+Create a reusable global animation system.
+
+All scenes must be controllable through a unified presentation timeline.
+
+The system must support:
+
+* Scene entry.
+
+* Scene exit.
+
+* Multiple animation cues per scene.
+
+* Pausing and resuming.
+
+* Reversing where practical.
+
+* Returning to previous cues.
+
+* Restarting individual scenes.
+
+* Shared objects between scenes.
+
+* Transition-specific camera control.
+
+* Optional sound synchronization.
+
+Do not hardcode the entire presentation into one enormous JavaScript file.
+
+Use a clean and maintainable architecture.
+
+⸻
+
+4. THE CENTRAL 3D ASSET: ROYAL YACHT BRITANNIA
+
+This is one of the most important parts of the entire project.
+
+A proper free and sufficiently detailed 3D model has not been identified.
+
+Therefore, you must create an original model.
+
+Mandatory approach
+
+Use Blender to construct the Royal Yacht Britannia.
+
+Export the model as optimized GLB assets for use in Three.js.
+
+Search for existing models only as potential references or starting points. Check their licenses before using them.
+
+Do not spend the entire production searching for a free model that may not exist.
+
+If no suitable model is available, proceed with original modeling.
+
+Research references
+
+Begin with:
+
+https://www.royalyachtbritannia.co.uk/gallery/
+
+Also investigate:
+
+* Official Royal Yacht Britannia website.
+
+* Official visitor information.
+
+* Historical photographs.
+
+* Available technical drawings.
+
+* Deck plans.
+
+* Historical shipbuilding references.
+
+* Museum documentation.
+
+* Credible maritime historical sources.
+
+Build a structured reference library.
+
+Record the source, image subject, relevant date and permitted usage for every asset.
+
+Use photographs as modeling references, not as substitutes for the actual model.
+
+Blender modeling requirements
+
+Create a recognizable, historically informed model.
+
+Prioritize:
+
+* Hull geometry.
+
+* Bow and stern.
+
+* Deck structures.
+
+* Bridge.
+
+* Funnels.
+
+* Masts.
+
+* Railings.
+
+* Windows.
+
+* Portholes.
+
+* Deck details.
+
+* Exterior materials.
+
+* Waterline.
+
+* Propellers where visible.
+
+The model must have sufficient geometric detail for cinematic close-up shots.
+
+Use modular geometry.
+
+The hull, decks, bridge, funnels, railings and other important components should be individually accessible.
+
+Create appropriate material assignments and UV maps.
+
+Use high-quality PBR materials.
+
+Avoid an overly simplistic low-poly appearance.
+
+Interior modeling
+
+Interior environments are mandatory.
+
+Build the most important spaces as separate, navigable 3D environments.
+
+Priority areas:
+
+1. State Drawing Room.
+
+2. State Dining Room.
+
+3. Royal living quarters.
+
+4. Corridors.
+
+5. Bridge.
+
+6. Engine Room.
+
+7. Crew-related spaces where useful.
+
+The interiors must be based on actual visual references.
+
+Do not invent historically specific architectural details and present them as authentic.
+
+Where complete visual information is unavailable, create clearly documented, historically plausible reconstructions.
+
+The State Drawing Room and the clock environment are especially important.
+
+Common coordinate system
+
+Establish one persistent master coordinate system for the Britannia.
+
+The same ship model must be reused across all relevant scenes.
+
+Do not create a different, inconsistent ship for each scene.
+
+Preserve:
+
+* Geometry.
+
+* Scale.
+
+* Proportions.
+
+* Orientation conventions.
+
+* Material identity.
+
+* Component hierarchy.
+
+* Reference points.
+
+Create persistent animation anchors for:
+
+* Camera approaches.
+
+* Porthole entrances.
+
+* Interior transitions.
+
+* Hull tracking.
+
+* Deck transitions.
+
+* Clock close-ups.
+
+The camera must be able to move continuously around, through and into the ship.
+
+3D quality and fallback policy
+
+3D is the mandatory production target.
+
+A high-quality 2.5D implementation is acceptable only for individual elements or sequences where full 3D is demonstrably impractical.
+
+Do not use 2.5D as an excuse to avoid building the actual ship.
+
+If an individual scene requires simplification, preserve the perception of spatial depth through:
+
+* Parallax.
+
+* Perspective.
+
+* Real camera movement.
+
+* Volumetric lighting.
+
+* Layered geometry.
+
+* Depth-aware compositing.
+
+* Realistic occlusion.
+
+Document all significant compromises.
+
+⸻
+
+5. STORYBOARD AND CINEMATIC DIRECTION
+
+The following eight scenes define the narrative structure.
+
+You have creative freedom regarding implementation, camera paths, timing, shaders, secondary animations and detailed composition.
+
+However, preserve the essential narrative and transitions.
+
+SCENE 01 – THE PALACE APPEARS
+
+Target timing: 00:00–00:50.
+
+Opening sequence.
+
+Begin in near darkness.
+
+Reveal a deep navy ocean with subtle but realistic movement.
+
+Distant atmospheric fog.
+
+The silhouette of the Royal Yacht Britannia slowly emerges.
+
+The ship must appear to have real volume and mass.
+
+Use cinematic lighting to reveal its structure gradually.
+
+The title must materialize elegantly through the sea mist.
+
+Avoid simply fading in a text box.
+
+The camera then performs a beautiful cinematic tracking movement along the ship’s hull.
+
+Move close to the exterior.
+
+Approach a porthole.
+
+Transition: THE PORTHOLE
+
+The porthole becomes the portal to the next scene.
+
+This must not look like a simple circular hole with an image placed behind it.
+
+Create genuine spatial depth.
+
+The viewer must see a convincing environment beyond the glass.
+
+Include:
+
+* Glass reflections.
+
+* Optical distortion.
+
+* Environmental reflections.
+
+* Depth and perspective.
+
+* Atmospheric separation.
+
+* Subtle movement beyond the window.
+
+The camera approaches and passes through the glass.
+
+Once the camera crosses the glass plane, the visual distortion disappears.
+
+The shipyard becomes sharp and fully visible.
+
+The transition must feel physically continuous.
+
+SCENE 02 – THE BIRTH OF BRITANNIA
+
+Target timing: 00:50–01:55.
+
+The camera enters a historically inspired shipyard.
+
+A large historical construction drawing lies on the floor or an elevated working surface.
+
+The drawing represents the Britannia.
+
+It should feel like an authentic historical blueprint or technical shipbuilding document.
+
+The camera travels across it.
+
+Transition: BLUEPRINT TO REAL SHIP
+
+This is one of the signature sequences of the entire presentation.
+
+Create a highly detailed 3D construction animation.
+
+The blueprint begins transforming into real geometry.
+
+Possible sequence:
+
+1. Construction lines rise from the paper.
+
+2. The keel forms.
+
+3. Structural frames appear.
+
+4. Hull plates assemble.
+
+5. Individual steel sections connect.
+
+6. Decks form.
+
+7. Funnels and superstructure appear.
+
+8. Railings and smaller details assemble.
+
+9. Materials gradually change from blueprint-like outlines into realistic steel, paint and wood.
+
+10. The finished Britannia stands in the shipyard.
+
+Use carefully synchronized movement.
+
+The ship should feel heavy and mechanically assembled.
+
+Avoid cartoonish explosions or exaggerated assembly effects.
+
+Use realistic physical motion, structural weight and controlled mechanical movement.
+
+Finally, the shipyard doors or surrounding environment open up.
+
+The completed ship begins its journey out of the shipyard.
+
+The camera follows.
+
+SCENE 03 – A PALACE AT SEA
+
+Target timing: 01:55–03:05.
+
+The camera approaches the ship and transitions into its interior.
+
+Explore several important spaces.
+
+Show the State Drawing Room, State Dining Room and selected royal and technical areas.
+
+The interiors must feel like genuine spaces.
+
+Use real 3D geometry, not flat images pretending to be rooms.
+
+Create convincing:
+
+* Furniture.
+
+* Materials.
+
+* Wood surfaces.
+
+* Brass details.
+
+* Lighting.
+
+* Windows.
+
+* Doors.
+
+* Corridors.
+
+* Spatial depth.
+
+Use elegant camera movements.
+
+The recurring clock
+
+Introduce the important clock motif.
+
+Find a historically suitable clock reference, ideally from the actual ship.
+
+The same clock must appear again later in Scene 06.
+
+In this scene, it should operate normally.
+
+Its movement can be subtle.
+
+The audience should not necessarily recognize its later significance yet.
+
+Transition: THE WORLD MAP
+
+The camera moves through an interior space.
+
+A large map or navigation display becomes visible.
+
+The camera approaches it.
+
+The map fills the screen and becomes the next scene.
+
+The transition should preserve spatial continuity.
+
+SCENE 04 – A GLOBAL AMBASSADOR
+
+Target timing: 03:05–04:20.
+
+The map becomes a full-screen interactive 3D cartographic environment.
+
+Create an elegant nautical world map.
+
+Use accurate geographic information.
+
+Animate the Britannia’s historical voyages.
+
+Routes should emerge progressively.
+
+Initially, only a few routes appear.
+
+Then more and more routes develop.
+
+The pace gradually increases.
+
+The audience should visually understand the enormous scale of the Britannia’s journeys.
+
+Use accurate statistics after verification.
+
+Research and verify the following candidate facts:
+
+* More than one million nautical miles travelled.
+
+* More than 600 ports visited.
+
+* 135 countries visited.
+
+* 968 official visits.
+
+Distinguish between verified figures and approximate figures.
+
+Where useful, animate:
+
+* Distance counters.
+
+* Port markers.
+
+* Route lines.
+
+* Geographic labels.
+
+* Historical photographs.
+
+* Small contextual historical scenes.
+
+Create elegant statistical visualizations.
+
+Avoid generic charts.
+
+The lines should look like a living maritime navigation network.
+
+Transition: ADEN
+
+The camera follows the historical route towards Aden.
+
+The route becomes the central visual element.
+
+The environment changes.
+
+The ocean becomes darker.
+
+The atmosphere becomes more dramatic.
+
+The map transitions into the coastal environment of Aden.
+
+SCENE 05 – MORE THAN ROYAL LUXURY
+
+Target timing: 04:20–05:35.
+
+This is the dramatic high point of the presentation.
+
+Explain the humanitarian role of the Britannia during the 1986 evacuation from Aden.
+
+The audience must understand that the ship was more than a luxurious royal vessel.
+
+Visual direction
+
+Show the Britannia near the coast of Aden.
+
+Use historically informed ship appearance and contextual elements.
+
+The atmosphere becomes dramatically darker.
+
+Possible visual effects:
+
+* Heavy clouds.
+
+* Rain or atmospheric particles.
+
+* Stronger ocean movement.
+
+* Distant lightning.
+
+* More dynamic lighting.
+
+* Darker ocean colors.
+
+* Cinematic camera movement.
+
+The weather is a visual metaphor unless historical weather conditions can be verified.
+
+Never present invented weather as historical fact.
+
+The water may transition from the previous blue color into a darker, desaturated and ominous visual palette.
+
+Do depict bloody, creepy water, to show a stylized depiction of the war.
+
+Do not invent Red Cross markings, flags, military insignia or other historical details.
+
+Do not fabricate images of the evacuation.
+
+Use authentic historical photographs where rights permit.
+
+Use carefully labeled reconstructions when actual photographs are unavailable.
+
+The emotional tone should communicate danger, uncertainty and humanitarian responsibility.
+
+Include only verified historical facts.
+
+Do not invent casualty figures or exaggerated details.
+
+Use the actual historical context and acknowledge the wider evacuation operation.
+
+The scene should be dramatic but respectful.
+
+Transition to Scene 06
+
+The camera moves away from the stormy exterior.
+
+It approaches the ship.
+
+It passes through the hull and returns to the same interior environment from Scene 03.
+
+The recurring clock becomes visible.
+
+The atmosphere begins changing.
+
+The storm sounds fade.
+
+The music becomes quiet.
+
+SCENE 06 – THE LAST VOYAGE
+
+Target timing: 05:35–06:35.
+
+This is the emotional climax.
+
+Show the same clock that appeared in Scene 03.
+
+Preserve its identity and position as much as possible.
+
+The clock is now central to the narrative.
+
+The second hand begins slowing down.
+
+The sound of ticking becomes increasingly noticeable.
+
+The environment becomes quieter.
+
+The presentation builds towards 15:01.
+
+At the historically verified moment, the clock stops.
+
+The animation freezes.
+
+The sound disappears or becomes nearly silent.
+
+The scene must feel emotionally significant.
+
+The audience should understand that an era has ended.
+
+Transition: DIGITAL RECONSTRUCTION TO HISTORICAL PHOTOGRAPH
+
+This is another signature transition.
+
+Find an authentic historical photograph of the Britannia associated with its decommissioning or final departure.
+
+Create a reconstructed 3D camera composition that matches the original photograph as closely as reasonably possible.
+
+The camera approaches the matching perspective.
+
+The 3D scene gradually aligns with the archival image.
+
+Then transition into the actual photograph.
+
+The photograph must remain authentic.
+
+Do not artificially modify it and present the result as an original historical photograph.
+
+The transition should feel as though the animated world has transformed into a preserved historical moment.
+
+This is a very important emotional transition.
+
+SCENE 07 – A NEW HOME
+
+Target timing: 06:35–07:35.
+
+The historical photograph slowly gives way to a modern, full-color view.
+
+The Britannia is now permanently berthed in Leith, Edinburgh.
+
+Research and use the correct historical dates.
+
+Explain its present-day role as a visitor attraction.
+
+The camera gradually rises from the ship.
+
+The surrounding environment changes.
+
+Move from the historical maritime environment into modern Edinburgh.
+
+Use a beautiful aerial or elevated cinematic perspective.
+
+Show the Britannia as part of its current surroundings.
+
+The atmosphere becomes brighter, calmer and more optimistic.
+
+SCENE 08 – THE LEGACY
+
+Target timing: 07:35–08:30.
+
+Final scene.
+
+Bring the story together.
+
+The ship is seen from a beautiful cinematic perspective.
+
+The spoken presentation provides the final personal assessment.
+
+Visuals remain subtle.
+
+Optional final statistics may appear through elegant, understated animations.
+
+Avoid introducing large amounts of new information.
+
+The ship slowly moves out of the composition.
+
+The ocean remains.
+
+The atmosphere becomes quiet.
+
+Finally, display only the following sentence:
+
+“Some ships carry people, others carry history.”
+
+This sentence is mandatory.
+
+Do not add another title, logo, subtitle or unnecessary final message.
+
+Hold the final composition for an appropriate moment.
+
+End.
+
+⸻
+
+6. SIGNATURE MORPHING AND TRANSITION SYSTEM
+
+Transitions are a central part of this production.
+
+They must receive substantial development time.
+
+Do not use generic slide transitions.
+
+Do not simply fade between two unrelated scenes.
+
+Develop a reusable transition framework that supports:
+
+* Shared objects.
+
+* Camera continuity.
+
+* Transformations.
+
+* Masks.
+
+* Shader transitions.
+
+* Geometry transitions.
+
+* Lighting transitions.
+
+* Spatial transitions.
+
+* Environmental transitions.
+
+* Sound synchronization.
+
+Every transition must be designed as part of the narrative.
+
+The Britannia should remain the central visual connection.
+
+Prioritize the following signature transitions:
+
+1. Porthole into the shipyard.
+
+2. Historical blueprint into the 3D ship.
+
+3. Shipyard departure into interior exploration.
+
+4. Interior navigation map into global cartographic environment.
+
+5. Global map into Aden.
+
+6. Stormy exterior into the clock interior.
+
+7. Animated reconstruction into authentic archival photograph.
+
+8. Historical image into modern Edinburgh.
+
+9. Final cinematic departure.
+
+Explore additional creative transitions where they improve the story.
+
+Do not repeat the same visual trick unnecessarily.
+
+Each transition should have its own identity.
+
+Transition quality criteria
+
+* Smooth acceleration and deceleration.
+
+* No abrupt camera jumps.
+
+* No visible object popping.
+
+* No inconsistent ship geometry.
+
+* No sudden lighting discontinuities unless intentional.
+
+* No unnecessary black frames.
+
+* No cheap crossfades.
+
+* No distracting motion.
+
+* Consistent spatial orientation.
+
+The result should feel like a continuous cinematic experience.
+
+⸻
+
+7. ANIMATION ECOSYSTEM
+
+Develop a substantial reusable animation library.
+
+Include:
+
+* Ocean shader.
+
+* Wave movement.
+
+* Water reflections.
+
+* Atmospheric fog.
+
+* Volumetric light.
+
+* Seabirds.
+
+* Clouds.
+
+* Particle systems.
+
+* Camera tracking.
+
+* Camera dolly movements.
+
+* Camera orbit movements.
+
+* Depth transitions.
+
+* Animated statistics.
+
+* Route drawing.
+
+* Material transitions.
+
+* Object assembly.
+
+* Clock animation.
+
+* Lighting transitions.
+
+* Environmental weather changes.
+
+Create secondary ambient animations for individual scenes.
+
+Use physical plausibility wherever possible.
+
+Ship movement must feel heavy.
+
+Camera movements must feel deliberate.
+
+Water must not look like a flat blue surface.
+
+Lighting must respect object geometry.
+
+Use procedural techniques when they provide an effective result.
+
+Avoid unnecessarily expensive rendering techniques.
+
+⸻
+
+8. SOUND DESIGN
+
+Sound should be subtle and optional.
+
+Use:
+
+* Quiet ocean ambience.
+
+* Distant seabirds.
+
+* Soft shipyard sounds.
+
+* Mechanical construction sounds.
+
+* Gentle interior ambience.
+
+* Subtle clock ticking.
+
+* Storm ambience.
+
+* Restrained cinematic audio accents.
+
+Use sound to emphasize important transitions.
+
+Do not allow audio to compete with the spoken presentation.
+
+Provide master volume control and a mute function.
+
+All sound assets must be legally usable.
+
+No external streaming dependency.
+
+The presentation must work without sound.
+
+⸻
+
+9. INTERACTIVE PRESENTER SYSTEM
+
+The presentation must be designed for live classroom use.
+
+The user will operate it from a laptop connected to a projector.
+
+It must be simple, reliable and predictable.
+
+Main controls
+
+SPACE:
+
+Advance to the next presentation cue.
+
+RIGHT ARROW:
+
+Advance.
+
+LEFT ARROW:
+
+Return to the previous cue.
+
+B:
+
+Trigger the configured special cue where appropriate.
+
+H:
+
+Show or hide the private presenter help panel.
+
+F:
+
+Toggle fullscreen.
+
+R:
+
+Restart the current scene.
+
+ESC:
+
+Exit presentation mode or return to the menu.
+
+Mouse click:
+
+Advance to the next cue.
+
+Prevent accidental double advancement.
+
+Handle keyboard input consistently.
+
+Do not let browser scrolling interfere with presentation controls.
+
+Cue-based presentation
+
+Do not make every scene a single automatic animation.
+
+Each scene must contain meaningful presentation steps.
+
+For example, Scene 02 may have:
+
+* Shipyard appears.
+
+* Blueprint becomes visible.
+
+* Construction begins.
+
+* Hull forms.
+
+* Superstructure assembles.
+
+* Final ship is revealed.
+
+* Ship departs.
+
+Each step should be manually triggerable.
+
+The presenter decides when to continue.
+
+Some effects may run continuously in the background.
+
+Important visual reveals should be synchronized to the presenter’s speech.
+
+Do not require speech recognition.
+
+Presenter Guide
+
+Create a private presenter guide.
+
+It should contain:
+
+* Scene number.
+
+* Scene title.
+
+* Speech section.
+
+* Key facts.
+
+* Current cue.
+
+* Next cue.
+
+* Keyboard action.
+
+* Timing estimate.
+
+* Transition reminder.
+
+* Important pronunciation hints.
+
+The guide must not appear in the audience-facing presentation unless explicitly activated.
+
+Create a printable detailed rehearsal guide.
+
+Also create a separate school-compliant note card containing no more than 10 words.
+
+The ten-word restriction applies to the actual note card.
+
+Do not disguise a longer speech script as a permitted note card.
+
+⸻
+
+10. ENGLISH SPEECH AND HANDOUT
+
+Develop the complete spoken presentation.
+
+Target duration: approximately 8 minutes 30 seconds.
+
+Maximum: 10 minutes.
+
+Aim for roughly 900–1,000 spoken words, adjusting according to actual speaking pace and pauses.
+
+The English must be suitable for Grade 10.
+
+Use:
+
+* Natural language.
+
+* Clear sentences.
+
+* Good transitions.
+
+* Interesting facts.
+
+* Strong opening.
+
+* Appropriate emotional progression.
+
+* A memorable conclusion.
+
+Avoid excessively difficult vocabulary.
+
+Provide pronunciation assistance for difficult names and technical terms.
+
+The speech must align with the eight scenes and their individual cues.
+
+The visual presentation should never contain the entire spoken text.
+
+Use visuals to reinforce what is being said.
+
+Include:
+
+* Introduction.
+
+* Historical background.
+
+* Construction.
+
+* Life on board.
+
+* International voyages.
+
+* Humanitarian role.
+
+* Decommissioning.
+
+* Current role in Edinburgh.
+
+* Personal conclusion.
+
+The final section must include a genuine personal assessment.
+
+Create a handout of between half and one DIN A4 page.
+
+The handout must summarize the presentation and contain the most important facts.
+
+Create a separate detailed rehearsal script and a compliant ten-word note card.
+
+⸻
+
+11. HISTORICAL RESEARCH AND FACTUAL ACCURACY
+
+Research before finalizing the speech or building historically specific scenes.
+
+Use high-quality sources.
+
+Priority:
+
+1. Official Royal Yacht Britannia sources.
+
+2. Royal Collection Trust.
+
+3. Royal Family historical sources.
+
+4. UK Parliament historical records.
+
+5. Reputable museums and maritime institutions.
+
+6. Established historical publications.
+
+Start with:
+
+https://www.royalyachtbritannia.co.uk/gallery/
+
+Research:
+
+* Construction.
+
+* Launch.
+
+* Commissioning.
+
+* Royal use.
+
+* International journeys.
+
+* Official visits.
+
+* Humanitarian operations.
+
+* Aden evacuation in 1986.
+
+* Decommissioning in 1997.
+
+* The clock at 15:01.
+
+* Arrival in Edinburgh.
+
+* Opening as a visitor attraction.
+
+Verify every major statistic.
+
+Distinguish between:
+
+* Official visits.
+
+* Countries visited.
+
+* Ports visited.
+
+* Nautical miles.
+
+* Years in service.
+
+Do not confuse approximate statistics with exact statistics.
+
+Do not invent dialogue, weather conditions, historical photographs or events.
+
+Maintain a source register in the repository.
+
+Every major historical claim should be traceable to a source.
+
+Where sources disagree, document the discrepancy and select the most reliable evidence.
+
+⸻
+
+12. ASSET RESEARCH AND LICENSE MANAGEMENT
+
+Conduct extensive research for usable assets.
+
+Investigate:
+
+* Historical photographs.
+
+* Shipbuilding references.
+
+* Nautical maps.
+
+* Ship interiors.
+
+* Environmental textures.
+
+* Water textures.
+
+* Sound effects.
+
+* Typography.
+
+* 3D reference material.
+
+* Geographic data.
+
+* Suitable historical illustrations.
+
+Create original assets whenever suitable free assets cannot be found.
+
+Use procedural generation where appropriate.
+
+Document:
+
+* Asset name.
+
+* Source.
+
+* License.
+
+* Attribution requirements.
+
+* Intended usage.
+
+* Local file path.
+
+Do not assume that publicly accessible images are free to redistribute.
+
+Do not use questionable downloads, pirated models or copyrighted assets without permission.
+
+The final GitHub repository must contain only assets that can legally be distributed under their applicable terms.
+
+⸻
+
+13. PERFORMANCE AND DEPLOYMENT
+
+The presentation must run reliably on an ordinary school laptop.
+
+Do not optimize exclusively for your development machine.
+
+Target:
+
+* Stable frame rate.
+
+* Responsive input.
+
+* No memory leaks.
+
+* No unnecessary asset loading.
+
+* Efficient geometry.
+
+* Optimized textures.
+
+* Appropriate shadow quality.
+
+* Controlled shader complexity.
+
+* Progressive asset loading where useful.
+
+Implement at least two rendering quality profiles:
+
+HIGH QUALITY:
+
+Maximum feasible visual quality.
+
+PERFORMANCE:
+
+Reduced GPU cost while preserving the same scenes, narrative and essential animation.
+
+The presentation must not depend on a backend.
+
+It must work with locally stored assets.
+
+GitHub Pages
+
+Set up a complete static deployment pipeline.
+
+Use GitHub Actions if appropriate.
+
+Configure Vite correctly for the GitHub Pages base path.
+
+Verify that all asset paths work after deployment.
+
+Check:
+
+* Model loading.
+
+* Texture loading.
+
+* Fonts.
+
+* Audio.
+
+* Navigation.
+
+* Fullscreen.
+
+* Browser console.
+
+* All scene transitions.
+
+Do not report deployment success until the published website has actually been tested.
+
+Provide a clear README with setup and deployment instructions.
+
+⸻
+
+14. QUALITY ASSURANCE AND SELF-CRITIQUE
+
+This project must be developed through iterative quality gates.
+
+Do not consider the work finished merely because the application compiles.
+
+Required production gates
+
+GATE 1 – RESEARCH
+
+Historical research, reference collection, asset strategy and storyboard.
+
+GATE 2 – 3D FOUNDATION
+
+Recognizable ship model, modular structure and initial interior environments.
+
+GATE 3 – ANIMATION FOUNDATION
+
+Shared coordinate system, camera system, scene manager and transition framework.
+
+GATE 4 – SIGNATURE PROTOTYPE
+
+Complete Scene 01 and Scene 02, including the porthole transition and blueprint-to-ship transformation.
+
+GATE 5 – FULL PRODUCTION
+
+All eight scenes implemented.
+
+GATE 6 – CINEMATIC POLISH
+
+Transitions, ambient animations, lighting, water, sound and camera work refined.
+
+GATE 7 – PRESENTER SYSTEM
+
+Keyboard, mouse, cue management, private guide and rehearsal documentation.
+
+GATE 8 – EDUCATIONAL MATERIAL
+
+English speech, handout, sources and ten-word note card.
+
+GATE 9 – TECHNICAL QA
+
+Browser testing, asset checks, performance optimization and full presentation playback.
+
+GATE 10 – DEPLOYMENT
+
+Successful GitHub Pages build and actual deployment verification.
+
+Mandatory self-critique
+
+After every major gate:
+
+1. Inspect the actual implementation.
+
+2. Run the application.
+
+3. Review screenshots and recordings.
+
+4. Identify visual weaknesses.
+
+5. Identify technical weaknesses.
+
+6. Prioritize improvements.
+
+7. Implement improvements.
+
+8. Retest.
+
+Ask yourself:
+
+* Does this look professionally directed?
+
+* Does the ship look historically recognizable?
+
+* Does the camera move convincingly?
+
+* Does the environment feel three-dimensional?
+
+* Does the transition feel physically continuous?
+
+* Are the animations elegant?
+
+* Is the visual hierarchy clear?
+
+* Does the scene support the spoken narrative?
+
+* Is there any placeholder or obviously unfinished component?
+
+* Can the same result run on a weaker laptop?
+
+Do not give yourself a passing grade without evidence.
+
+Browser testing
+
+Use automated browser testing where available.
+
+Play through the entire presentation.
+
+Test every cue.
+
+Capture screenshots of every scene.
+
+Test every transition.
+
+Inspect errors and warnings.
+
+Check responsiveness.
+
+Check that the presentation does not accidentally advance twice.
+
+Verify that audio starts only after user interaction.
+
+Verify that the presentation can be operated without a mouse.
+
+⸻
+
+15. AUTONOMOUS EXECUTION RULES
+
+You are expected to work autonomously.
+
+Do not stop after producing a project plan.
+
+Do not stop after creating the initial 3D model.
+
+Do not stop after completing two scenes.
+
+Do not stop after the first successful build.
+
+Do not ask the user to manually assemble assets or connect components.
+
+Use available tools, local scripts, Blender automation, browser automation, terminal commands and research capabilities.
+
+When useful, write Python scripts to automate Blender modeling and exporting.
+
+Use scripts for repetitive tasks.
+
+Keep source files and generated assets organized.
+
+Maintain a project task list.
+
+Update progress as work is completed.
+
+Prioritize the most important unresolved production issues.
+
+If an asset or tool is unavailable:
+
+1. Investigate alternatives.
+
+2. Try another implementation method.
+
+3. Document the limitation.
+
+4. Continue with the best available solution.
+
+Do not pretend that a task has been completed.
+
+Do not fabricate test results.
+
+Do not leave critical TODOs in the final production.
+
+Do not silently remove requested functionality.
+
+If execution limits, missing credentials or unavailable software prevent completion, identify the precise blocker and finish every independent task that remains possible.
+
+You must not claim to be working in the background after the current execution has ended.
+
+⸻
+
+16. FINAL ACCEPTANCE CRITERIA
+
+The project is only ready for delivery when:
+
+* The complete eight-scene presentation exists.
+
+* The Britannia has an original, reusable 3D model.
+
+* Important interior spaces are modeled.
+
+* The ship retains a consistent identity across scenes.
+
+* The main cinematic transitions are implemented.
+
+* The animations work.
+
+* The presentation can be controlled with the keyboard.
+
+* Special cues can be triggered manually.
+
+* The presenter guide exists.
+
+* The English speech is complete.
+
+* The handout exists.
+
+* The ten-word note card exists.
+
+* The sources are documented.
+
+* Asset licenses are documented.
+
+* The application builds successfully.
+
+* The published GitHub Pages version works.
+
+* No critical placeholder remains.
+
+* The full presentation has been tested.
+
+Create a final production report containing:
+
+1. Completed features.
+
+2. 3D assets created.
+
+3. Animation systems implemented.
+
+4. Historical sources used.
+
+5. Tests performed.
+
+6. Performance results.
+
+7. Deployment URL.
+
+8. Remaining limitations, if any.
+
+Be honest about the actual quality and remaining compromises.
+
+⸻
+
+17. YOUR FIRST ACTIONS
+
+Begin immediately.
+
+Do not respond with a generic confirmation.
+
+First inspect the available working environment.
+
+Determine:
+
+* Current repository state.
+
+* Available terminal tools.
+
+* Blender availability.
+
+* Node.js availability.
+
+* Browser automation availability.
+
+* Existing assets.
+
+* Available research tools.
+
+* Existing GitHub configuration.
+
+Then establish the project structure.
+
+Create a production task board and a research document.
+
+Start the historical research and reference collection.
+
+Investigate the official Royal Yacht Britannia gallery.
+
+Begin the Blender production pipeline.
+
+Do not wait for the user to approve every minor decision.
+
+Proceed with the first production gate and continue autonomously.
+
+Your first deliverable should be a working technical foundation, not another written proposal.
+
+The ultimate deliverable is the finished, tested and deployable presentation repository.
+
+⸻
+
+FINAL CREATIVE DIRECTIVE
+
+One last instruction.
+
+Do not approach this project as an exercise in adding as many effects as possible.
+
+Approach it as a filmmaker.
+
+Every camera movement must have a purpose.
+
+Every transition must tell part of the story.
+
+Every visual detail must contribute to atmosphere, historical context or immersion.
+
+The Britannia must feel like a real physical object moving through a coherent world.
+
+The audience should experience its birth, its luxury, its journeys, its humanitarian role, the end of its royal service and its new life in Edinburgh.
+
+Build tension gradually.
+
+Make Aden the dramatic peak.
+
+Let the clock at 15:01 bring the emotional turning point.
+
+Let the final scene breathe.
+
+The presentation must be visually spectacular, but also intelligent, historically responsible and emotionally coherent.
+
+Do not settle for the first acceptable result.
+
+Inspect it. Criticize it. Improve it. Test it. Improve it again.
+
+Your mission is to deliver a complete cinematic presentation that demonstrates the highest practical quality you can achieve with the available resources.
+
+10. MASTER SPEECH SCRIPT & NARRATIVE CUE SYNCHRONIZATION
+
+This section is a mandatory part of the production.
+
+You must not treat the English speech as a separate document that is created after the presentation.
+
+The speech and the visual presentation must be developed as one synchronized cinematic experience.
+
+The following script is the approved narrative foundation.
+
+Use it as the primary speech script. You may make minor improvements to grammar, natural phrasing and factual precision, but do not casually rewrite the structure, remove important information or change the narrative direction.
+
+Any necessary factual correction must be documented.
+
+10.1 Timing requirements
+
+Target total presentation duration:
+
+8 minutes 40 seconds.
+
+Acceptable final duration:
+
+* Preferred: 8:30–8:45.
+
+* Absolute maximum: 10:00.
+
+* Include deliberate pauses, visual reveals, audience reactions and transitions.
+
+The script contains approximately 917 spoken words, excluding cue instructions.
+
+Use an initial planning speed of approximately 120 words per minute.
+
+The planned structure is:
+
+* Approximately 7:39 spoken content.
+
+* Approximately 0:51 deliberate pauses.
+
+* Approximately 0:10 additional flexibility for audience reactions and small delays.
+
+These are planning estimates, not guaranteed runtime measurements.
+
+The actual speaker’s pace must be measured during rehearsal.
+
+Do not artificially accelerate the speech to meet the target duration.
+
+If the final measured runtime is too short, improve the narrative with meaningful, historically supported information.
+
+If it is too long, improve sentence efficiency without removing important historical content.
+
+Do not add meaningless filler.
+
+10.2 Cue notation – mandatory standard
+
+Use the following notation throughout the speech:
+
+[CUE: S01-01 | SPACE | Description]
+
+This means:
+
+The speaker has finished the preceding sentence or paragraph.
+
+The speaker presses SPACE.
+
+The corresponding animation or visual event begins.
+
+The presentation waits for the next cue.
+
+Additional instructions:
+
+[PAUSE: 3 seconds]
+
+The speaker remains silent for the indicated duration.
+
+[HOLD: 3 seconds | End presentation]
+
+Hold the final composition for the specified duration.
+
+All cue instructions are production metadata. They must never be displayed as part of the audience-facing speech.
+
+Every cue must have a unique ID.
+
+Every cue must be connected to an actual animation or presentation event.
+
+Never create decorative cue markers that do nothing.
+
+Keyboard behavior
+
+SPACE advances exactly one presentation cue.
+
+It must not skip several cues at once.
+
+Each cue must be acknowledged before another can be triggered.
+
+Mouse clicks must behave identically.
+
+The presenter must be able to return to the previous cue using the LEFT ARROW key.
+
+The RIGHT ARROW key may also advance.
+
+Use a small hidden debug interface to inspect the current cue, previous cue, next cue and animation state.
+
+Cue synchronization
+
+For every cue, create a corresponding entry in a machine-readable cue configuration.
+
+Each entry must contain:
+
+* Cue ID.
+
+* Scene ID.
+
+* Trigger key.
+
+* Trigger location in the speech.
+
+* Animation identifier.
+
+* Expected duration.
+
+* Optional sound event.
+
+* Expected next state.
+
+* Whether the animation must finish before the next cue.
+
+The presenter guide must reproduce the same cue order.
+
+The script, cue configuration, presenter guide and actual animation timeline must never contradict one another.
+
+10.3 The complete English speech
+
+The following is the primary narration.
+
+SCENE 01 – THE PALACE APPEARS
+
+Imagine standing on the deck of a ship, with the sea stretching in every direction. Now imagine that this ship is not just carrying passengers. For more than forty years, it carried a royal family, welcomed world leaders, and represented a country across the oceans. This was the Royal Yacht Britannia.
+
+[CUE: S01-01 | SPACE | Reveal Britannia through sea mist]
+
+[PAUSE: 3 seconds]
+
+SCENE 02 – THE BIRTH OF BRITANNIA
+
+Britannia was built in Scotland, at the John Brown shipyard in Clydebank. Her story began after the Second World War, when Britain wanted a new Royal Yacht. Queen Elizabeth II and Prince Philip took a personal interest in its design. On the 16th of April, 1953, the ship was launched. The Queen gave her the name Britannia. After sea trials and final work, she entered service on the 11th of January, 1954.
+
+[CUE: S02-01 | SPACE | Blueprint appears]
+
+[PAUSE: 2 seconds]
+
+[CUE: S02-02 | SPACE | Begin ship construction]
+
+[PAUSE: 2 seconds]
+
+[CUE: S02-03 | SPACE | Complete ship and open shipyard]
+
+[PAUSE: 2 seconds]
+
+SCENE 03 – A PALACE AT SEA
+
+The ship was designed for more than royal travel. It was also planned with a possible role as a hospital ship in wartime, although it was never used for that purpose. Even in its design, Britannia combined ceremony with practical purpose. Its construction was a major engineering project, but the result was meant to feel like a home, not just a naval vessel.
+
+[CUE: S03-01 | SPACE | Follow ship into State Apartments]
+
+[PAUSE: 2 seconds]
+
+What made Britannia special was not only her size or appearance. She was designed to be a royal home at sea. When the Royal Family came aboard, the ship became a private residence, as well as a place for official receptions and important meetings.
+
+Inside, the State Drawing Room and State Dining Room offered elegant spaces for guests. Important visitors could be welcomed far from a palace on land. The Royal Family could also enjoy a more private life while travelling, with rooms that felt comfortable and familiar.
+
+The contrast between the public rooms and the working areas is important. A royal yacht needed to welcome guests in comfort, but it also needed engineers, cooks, stewards and sailors working behind the scenes. Much of the effort that made the ship look effortless was almost invisible to its visitors.
+
+[CUE: S03-02 | SPACE | Reveal crew spaces and engine room]
+
+[PAUSE: 2 seconds]
+
+Yet life on board was not only about luxury. Around 220 Royal Yachtsmen worked to keep the ship running. They were known as the “Yotties”. They worked, ate and lived below deck, while the Royal Family and their guests used the state rooms above. The ship was a home for the people who travelled in it, but also a workplace for the crew who made every journey possible.
+
+[CUE: S03-03 | SPACE | Reveal recurring clock; begin ticking]
+
+[PAUSE: 2 seconds]
+
+Britannia was also a working symbol of Britain abroad. It hosted presidents, prime ministers and members of royal families. It supported trade visits and official events. In other words, the ship was not simply a place to travel. It was a place where Britain met the world.
+
+SCENE 04 – A GLOBAL AMBASSADOR
+
+[CUE: S04-01 | SPACE | Camera reaches world map]
+
+[PAUSE: 2 seconds]
+
+During 44 years of royal service, Britannia travelled more than one million nautical miles. She visited over 600 ports in 135 countries. The Royal Collection Trust records 968 official visits: 696 abroad and 272 in British waters.
+
+[CUE: S04-02 | SPACE | Begin route lines]
+
+[PAUSE: 2 seconds]
+
+[CUE: S04-03 | SPACE | Accelerate global route network and statistics]
+
+[PAUSE: 3 seconds]
+
+Think about that for a moment: the same ship crossed oceans, entered hundreds of ports, and connected the Royal Family with people and leaders around the world. These numbers are impressive, but they do not tell us everything. To understand what Britannia could mean to people, we need to look at one journey that was not a royal visit.
+
+SCENE 05 – MORE THAN ROYAL LUXURY
+
+[CUE: S05-01 | SPACE | Zoom into Aden; atmosphere darkens]
+
+[PAUSE: 3 seconds]
+
+In January 1986, civil war broke out in South Yemen. People were trapped as the fighting grew worse. Britannia was sent to help evacuate people from the danger. On the 17th of January, she took 450 people from Aden, including British citizens and people of many other nationalities. Two days later, she helped evacuate another 209 people from an area near the capital.
+
+[CUE: S05-02 | SPACE | Reveal evacuation scene and verified figures]
+
+[PAUSE: 3 seconds]
+
+This was a very different role for a royal yacht. Britannia was not a warship sent to fight. As a non-combatant vessel, she could enter the area without adding to the conflict. For the people on board, she offered a way out of danger. The ship carried people away from a situation they could not control. This moment shows that her history was about more than ceremony, comfort and prestige.
+
+SCENE 06 – THE LAST VOYAGE
+
+[CUE: S06-01 | SPACE | Return inside to the recurring clock]
+
+[PAUSE: 2 seconds]
+
+By the 1990s, the cost of keeping the ship in service had become a major issue. The government decided not to pay for another expensive refit. After 44 years, Britannia’s royal service came to an end on the 11th of December, 1997.
+
+[CUE: S06-02 | SPACE | Clock slows; sound fades]
+
+[PAUSE: 3 seconds]
+
+[CUE: S06-03 | SPACE | Clock stops at 15:01; transition to archival photograph]
+
+[PAUSE: 5 seconds]
+
+All the clocks on board were stopped at 3:01 p.m. That was the moment Queen Elizabeth II was piped ashore for the final time. It is a small detail, but a powerful one. A ship that had been full of movement for decades was suddenly still. And for the Royal Family and the crew, a familiar home was now part of history.
+
+SCENE 07 – A NEW HOME
+
+[CUE: S07-01 | SPACE | Archival image transitions to modern Leith]
+
+[PAUSE: 2 seconds]
+
+But Britannia was not lost or scrapped. She arrived in Leith, Edinburgh, on the 5th of May, 1998. Later that year, on the 19th of October, she opened to the public as a visitor attraction. Today, people can walk through her rooms, see how the Royal Family lived, and learn about the crew who kept the ship moving.
+
+[CUE: S07-02 | SPACE | Camera rises to reveal Edinburgh and the ship’s present home]
+
+[PAUSE: 2 seconds]
+
+SCENE 08 – THE LEGACY
+
+For me, that is what makes Britannia so interesting. She brings together different sides of history: royal life, engineering, international relations and the experiences of ordinary people who worked at sea. She was a symbol of national prestige, but she was also a workplace and, at a difficult moment, a means of escape for people in danger.
+
+[CUE: S08-01 | SPACE | Begin final slow departure; subtle statistics fade]
+
+[PAUSE: 4 seconds]
+
+Her voyages have ended, but the ship still tells those stories. And perhaps that is the most remarkable thing about her.
+
+[CUE: S08-02 | SPACE | Clear screen and reveal final sentence]
+
+[PAUSE: 5 seconds]
+
+Some ships carry people, others carry history.
+
+[HOLD: 3 seconds | End presentation]
+
+⸻
+
+10.4 Mandatory speech quality review
+
+Before accepting the speech, evaluate it from the perspective of a Grade 10 English student.
+
+The language must be:
+
+* Natural.
+
+* Easy to understand when spoken.
+
+* Grammatically correct.
+
+* Interesting.
+
+* Not overly academic.
+
+* Not artificially simplified.
+
+Use some more advanced vocabulary where it improves the speech.
+
+However, avoid obscure words, unnecessarily complicated sentence structures and long passages that are difficult to pronounce.
+
+Pay particular attention to:
+
+* Britannia.
+
+* Clydebank.
+
+* Nautical miles.
+
+* Yachtsmen.
+
+* Non-combatant.
+
+* Decommissioning.
+
+* Humanitarian.
+
+Create a pronunciation guide for difficult names and expressions.
+
+Do not change the meaning of historical information just to make a sentence easier.
+
+10.5 Exact runtime validation
+
+Create an automated speech timing document.
+
+Calculate:
+
+1. Number of spoken words.
+
+2. Expected speaking duration.
+
+3. Total deliberate pause duration.
+
+4. Animation waiting time.
+
+5. Expected audience reaction buffer.
+
+6. Final total runtime.
+
+The cue animations must be considered carefully.
+
+If an animation plays during a planned silent pause, do not count its entire duration twice.
+
+Create an accurate timeline.
+
+The target is approximately 8:40 including pauses.
+
+Record or rehearse the speech at a natural pace.
+
+Use actual rehearsal measurements to adjust the timing.
+
+Do not rely exclusively on theoretical word-per-minute calculations.
+
+The final script must be tested from beginning to end with the actual presentation.
+
+10.6 Presenter rehearsal materials
+
+Generate three separate documents.
+
+A. Full rehearsal script
+
+Include:
+
+* Complete English speech.
+
+* Scene titles.
+
+* Cue IDs.
+
+* Trigger locations.
+
+* Planned pauses.
+
+* Approximate timestamps.
+
+* Pronunciation assistance.
+
+B. Presenter cheat sheet
+
+A concise, easy-to-scan overview of all scenes and cues.
+
+Example:
+
+Scene	Speech reminder	Action
+01	Introduction and ship reveal	SPACE
+02	Ship construction	SPACE x3
+03	Royal rooms and crew	SPACE x3
+04	World journeys and statistics	SPACE x3
+05	Aden evacuation	SPACE x2
+06	Final clock and farewell	SPACE x3
+07	Edinburgh and present day	SPACE x2
+08	Personal opinion and conclusion	SPACE x2
+
+The actual document must include the complete cue sequence and short descriptions of each animation.
+
+C. Official ten-word note card
+
+Produce a separate note card containing no more than ten words.
+
+Count the words automatically.
+
+The note card must comply with the school restriction.
+
+Do not include the full speech or extensive presenter notes on this card.
+
+10.7 Synchronization acceptance test
+
+The speech and presentation must be tested together.
+
+A presentation cue is considered complete only when:
+
+* The correct spoken passage precedes it.
+
+* The trigger is located at the correct point.
+
+* The correct animation starts.
+
+* The animation reaches the intended visual state.
+
+* The next speech passage can continue naturally.
+
+* No accidental cue skipping occurs.
+
+The presenter must never need to guess what happens next.
+
+The audience must never see debugging labels or cue instructions.
+
+The final presentation must feel spontaneous and natural, even though its timing and animation sequence have been carefully engineered.
+
+The speaker is the director. The presentation follows the speaker.
+
+Organisiere perfekte Assets online, animiere wie ein Champion, stelle mir ein fertiges repo inkl. Pages deployment und Dateien welche den Gedanken Vortrag als Text haben, das cheat-sheet, das handout sowie der 10 Worte stichpunktzettel. Alles muss perfekt sein und darf nicht als Prototyp von dir gebaut werden sondern als fertiges AAA Produkt.
