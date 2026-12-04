@@ -2,7 +2,8 @@ import * as THREE from "three";
 import type {CameraPose,AnchorName} from "../core/types";
 import type {SharedObjects} from "../core/SharedObjects";
 import {surfaceColor} from "./palette";
-import {assemblyExplodeOffset,clockTravel,isRoomCue} from "./shipArticulationRules";
+import {assemblyExplodeOffset,clockTravel,clockApproach,isRoomCue} from "./shipArticulationRules";
+import {phase} from "./signatureRules";
 
 /** v3 room materials/articulations stay attached to the same persistent ship, independent of camera ownership. */
 export class ShipPresentation {
@@ -21,6 +22,10 @@ export class ShipPresentation {
   private minuteRest=new THREE.Quaternion();
   private cutaway:"port"|"starboard"|null=null;
   private explode=0;
+  private clockTime=0;
+  private clockAngle=0;
+  private clockEntry=0;
+  private doorOpen=0;
 
   constructor(private shared:SharedObjects) {
     const ship=shared.shipRoot.getObjectByName("Britannia");
@@ -72,18 +77,21 @@ export class ShipPresentation {
     }
     return this.shared.getAnchorWorldPosition(name);
   }
-  prepare(cue:string){this.cue=cue;this.progress=0;this.setCutaway(null);this.setExplode(0);}
-  sample(p:number){this.progress=p;}
-  update(time:number) {
-    const inside=isRoomCue(this.cue);
+  prepare(cue:string){this.clockEntry=this.clockAngle;this.cue=cue;this.progress=0;this.setCutaway(null);this.setExplode(0);}
+  sample(p:number){this.progress=p;this.doorOpen=isRoomCue(this.cue)?phase(p,0,.35):this.cue==="S07-01"?1-phase(p,.6,1):0;}
+  update(dt:number) {
+    const inside=isRoomCue(this.cue)&&!(this.cue==="S06-03"&&this.progress>.7)||this.cue==="S04-02"&&this.progress<.45;
     if(this.interiors)this.interiors.visible=inside||this.cutaway!==null||this.explode>0;
     this.lights.visible=inside||this.cutaway!==null;
-    const room=this.cue==="S03-02"?"ANCHOR_int_crew_mess":this.cue==="S04-01"?"ANCHOR_chart_table":"ANCHOR_int_drawing_room";
+    const room=this.cue==="S03-02"?"ANCHOR_int_crew_mess":this.cue.startsWith("S04")?"ANCHOR_chart_table":"ANCHOR_int_drawing_room";
     const world=this.anchor(room);
     if(world){this.shared.shipRoot.updateWorldMatrix(true,false);this.roomLight.position.copy(this.shared.shipRoot.worldToLocal(world));this.roomLight.position.y+=1.1;}
-    const angle=inside?clockTravel(this.cue,this.progress,time):0;
+    if(inside&&this.cue.startsWith("S03"))this.clockTime+=dt;
+    const angle=this.cue==="S06-02"?clockApproach(this.clockEntry,this.progress):this.cue==="S06-03"?0:clockTravel(this.cue,this.progress,this.clockTime);
+    this.clockAngle=angle;
     if(this.hour)this.hour.quaternion.copy(this.hourRest).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),angle/12));
     if(this.minute)this.minute.quaternion.copy(this.minuteRest).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),angle));
+    for(const part of this.parts)if(part.object.name.startsWith("Door_StateEntrance"))part.object.quaternion.copy(part.rotation).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),(part.object.name.endsWith("Port")?1:-1)*this.doorOpen*Math.PI*.5));
   }
   waypoints(cue:string):CameraPose[]|null {
     const pose=(name:AnchorName,offset:[number,number,number],lookOffset:[number,number,number],fov=56):CameraPose|null=>{
@@ -96,6 +104,8 @@ export class ShipPresentation {
       pose("ANCHOR_interior_door",[2,0,0],[-3,0,0]),
       pose("ANCHOR_int_vestibule",[1,0,-.8],[0,0,-5]),
       pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,-6]),
+      pose("ANCHOR_int_dining_room",[4.2,-.1,-3],[0,-.6,4]),
+      pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,-6]),
       pose("ANCHOR_int_drawing_room",[1.4,-.25,-1],[0,-.6,3]),
     ]);
     if(cue==="S03-02")return filter([
@@ -106,14 +116,28 @@ export class ShipPresentation {
       pose("ANCHOR_interior_door",[3,0,0],[-3,0,0]),pose("ANCHOR_int_vestibule",[0,0,0],[0,0,-7]),
       pose("ANCHOR_int_drawing_room",[0,0,-3],[0,-.1,4]),pose("ANCHOR_clock",[0,.02,-1.8],[0,0,0],43),
     ]);
-    if(cue==="S06-02"||cue==="S06-03")return filter([pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],cue==="S06-03"?32:40)]);
+    if(cue==="S06-02")return filter([pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],40)]);
+    if(cue==="S06-03")return filter([
+      pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],32),
+      pose("ANCHOR_clock",[0,.02,-1.25],[0,0,0],32),
+      pose("ANCHOR_int_anteroom",[3.7,0,0],[3.7,0,7]),
+      pose("ANCHOR_int_vestibule",[1,0,0],[7,0,0]),
+      pose("ANCHOR_interior_door",[2,0,0],[0,0,-8]),
+      pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
+      pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
+    ]);
     if(cue==="S04-01")return filter([pose("ANCHOR_int_vestibule",[0,0,0],[0,0,8]),pose("ANCHOR_int_wheelhouse",[0,0,0],[0,0,5]),pose("ANCHOR_chart_table",[0,1.1,-1.2],[0,0,0],46)]);
+    if(cue==="S07-01")return filter([
+      pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
+      pose("ANCHOR_bow",[95,60,29],[0,2,-56],34),
+      pose("ANCHOR_bow",[60,38,50],[0,2,-56],42),
+    ]);
     return null;
   }
   setCutaway(side:"port"|"starboard"|null) {
     this.cutaway=side;this.parts.forEach(p=>{if(p.object.userData["cutaway_side"])p.object.visible=side===null||String(p.object.userData["cutaway_side"]).toLowerCase()!==side;});
   }
   setExplode(amount:number){this.explode=Math.max(0,Math.min(1,amount));this.parts.forEach(p=>p.object.position.copy(p.position).add(new THREE.Vector3(...assemblyExplodeOffset(p.object.userData["explode_offset"],this.explode))));}
-  getState(){return {rooms:this.interiors?.children.map(c=>c.name)??[],cutaway:this.cutaway,explode:this.explode,clockPresent:!!this.hour&&!!this.minute,clockStopped:this.cue==="S06-03",clockMinuteQuaternion:this.minute?.quaternion.toArray(),clockMinuteRest:this.minuteRest.toArray(),articulatedParts:this.parts.length};}
+  getState(){return {rooms:this.interiors?.children.map(c=>c.name)??[],cutaway:this.cutaway,explode:this.explode,clockPresent:!!this.hour&&!!this.minute,clockStopped:this.cue==="S06-03",clockAngle:this.clockAngle,doorOpen:this.doorOpen,clockMinuteQuaternion:this.minute?.quaternion.toArray(),clockMinuteRest:this.minuteRest.toArray(),articulatedParts:this.parts.length};}
   dispose(){this.originalMaterials.forEach((m,o)=>o.material=m);this.parts.forEach(p=>{p.object.position.copy(p.position);p.object.quaternion.copy(p.rotation);p.object.visible=p.visible;});this.lights.removeFromParent();this.owned.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());}
 }

@@ -332,7 +332,7 @@ export class ShipAssembly {
     const fullHull = !active || progress >= 0.7;
     this.originals.forEach(item => {item.object.visible = fullHull||!!this.root.getObjectByName("GRP_Hull");});
     for (const item of this.modules) if (item.object.name.startsWith("HULL_PLATE") && fullHull) item.object.visible = false;
-    this.lines.visible = active && progress < 0.66;
+    this.lines.visible = active && progress > 0.005 && progress < 0.66;
     this.lines.scale.y = Math.max(0.002, state.lines);
     this.lines.position.y = BLUEPRINT_FLOOR * (1 - state.lines);
     this.wireMaterial.opacity = 0.65 * (1 - phase(progress, 0.3, 0.66));

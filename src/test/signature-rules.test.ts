@@ -23,13 +23,23 @@ describe("Britannia signature sequence",()=>{
   });
   it("maps both physical sides through the same portal plane without a perspective discontinuity",()=>{
     expect(GLASS_CROSSING).toBe(0.32);
-    expect(throughGlass([8,4.6,20],[8,4.6,20],1)).toEqual([0,10,108]);
-    expect(throughGlass([9,4.6,20],[8,4.6,20],1)).toEqual([0,10,109]);
-    expect(throughGlass([-9,4.6,20],[-8,4.6,20],-1)).toEqual([-0,10,109]);
+    expect(throughGlass([8,4.6,20],[8,4.6,20],1)).toEqual([-0,10,108]);
+    expect(throughGlass([9,4.6,20],[8,4.6,20],1)).toEqual([-0,10,109]);
+    expect(throughGlass([-9,4.6,20],[-8,4.6,20],-1)).toEqual([0,10,109]);
+    expect(throughGlass([8,4.6,21],[8,4.6,20],1)).toEqual([-1,10,108]);
   });
   it("resets construction and departure exactly after a completed run",()=>{
     constructionState(1);departureState(1);
     expect(constructionState(0).plan).toBe(1);expect(constructionState(0).plates).toBe(0);
     expect(departureState(0)).toEqual({gate:0,flood:0,distance:0,wake:0});
+  });
+  it("the portal mapping is a rotation, not a mirrored coordinate frame",()=>{
+    for(const side of [-1,1]){
+      const origin=throughGlass([0,0,0],[0,0,0],side);
+      const axes=([[1,0,0],[0,1,0],[0,0,1]] as [number,number,number][]).map(p=>throughGlass(p,[0,0,0],side).map((n,i)=>n-(origin[i]??0)));
+      const a=axes[0],b=axes[1],c=axes[2];if(!a||!b||!c)throw new Error("Missing basis");
+      const determinant=(a[0]??0)*((b[1]??0)*(c[2]??0)-(b[2]??0)*(c[1]??0))-(a[1]??0)*((b[0]??0)*(c[2]??0)-(b[2]??0)*(c[0]??0))+(a[2]??0)*((b[0]??0)*(c[1]??0)-(b[1]??0)*(c[0]??0));
+      expect(determinant).toBe(1);
+    }
   });
 });

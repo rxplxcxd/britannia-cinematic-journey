@@ -12,7 +12,7 @@ export function mixPoint(a: Point3, b: Point3, p: number): Point3 {
 }
 /** +X side of Britannia maps to an entrance facing down the yard's -Z axis. */
 export function throughGlass(point: Point3, anchor: Point3, side: number): Point3 {
-  return [side * (point[2] - anchor[2]), point[1] - anchor[1] + 10, 108 + side * (point[0] - anchor[0])];
+  return [-side * (point[2] - anchor[2]), point[1] - anchor[1] + 10, 108 + side * (point[0] - anchor[0])];
 }
 export function constructionState(progress: number) {
   const p = clamp01(progress);

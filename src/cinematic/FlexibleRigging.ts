@@ -38,9 +38,10 @@ export class FlexibleRigging {
     mesh.frustumCulled=false;
   }
   sample(progress:number) {
+    // The assembly module pass may set visibility again even at an unchanged progress.
+    this.mesh.visible=progress>0.87;
     if(progress===this.progress)return;
     this.progress=progress;
-    this.mesh.visible=progress>0.87;
     if(progress>=0.995) {
       this.mesh.geometry=this.rest;this.mesh.castShadow=true;return;
     }

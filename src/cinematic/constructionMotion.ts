@@ -47,12 +47,12 @@ export function cablePoint(a: Point3,b: Point3,t: number,progress: number,seed =
 }
 
 export const CONSTRUCTION_CAMERAS = [
-  {at:0,position:[12,76,105] as Point3,lookAt:[0,-4,0] as Point3,fov:46},
-  {at:0.22,position:[30,24,100] as Point3,lookAt:[0,4,3] as Point3,fov:51},
-  {at:0.48,position:[37,9,88] as Point3,lookAt:[0,9,6] as Point3,fov:55},
-  {at:0.73,position:[36,22,92] as Point3,lookAt:[0,13,3] as Point3,fov:56},
-  {at:0.9,position:[40,16,108] as Point3,lookAt:[0,17,2] as Point3,fov:52},
-  {at:1,position:[48,25,118] as Point3,lookAt:[0,15,0] as Point3,fov:50},
+  {at:0,position:[12,-2.8,76] as Point3,lookAt:[0,-4.4,24] as Point3,fov:48},
+  {at:0.22,position:[15,3.5,73] as Point3,lookAt:[0,1,22] as Point3,fov:52},
+  {at:0.48,position:[24,8,79] as Point3,lookAt:[0,8,14] as Point3,fov:54},
+  {at:0.73,position:[30,15,86] as Point3,lookAt:[0,13,12] as Point3,fov:53},
+  {at:0.9,position:[37,22,99] as Point3,lookAt:[0,17,10] as Point3,fov:50},
+  {at:1,position:[42,22,106] as Point3,lookAt:[0,15,8] as Point3,fov:46},
 ] as const;
 
 /** C1-continuous Hermite camera spline; tracks remain inside the drydock entrance sightline. */

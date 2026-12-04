@@ -10,7 +10,7 @@ import { Shipyard } from "./Shipyard";
 import { PortholePortal } from "./PortholePortal";
 import { departureState, GLASS_CROSSING, mixPoint, phase, smooth, throughGlass, type Point3 } from "./signatureRules";
 import { surfaceCss } from "./palette";
-import { constructionCamera } from "./constructionMotion";
+import { constructionCamera, cubic } from "./constructionMotion";
 
 export class SignatureDirector {
   readonly yard = new Shipyard();
@@ -28,7 +28,6 @@ export class SignatureDirector {
   private titleMaterial: THREE.SpriteMaterial;
   private lastImpact = -1;
   private instant = false;
-  private boundaryMapped = false;
   private departingYard=false;
 
   constructor(private scene: THREE.Scene, private camera: THREE.PerspectiveCamera, private shared: SharedObjects, private controller: CameraController, private ocean: OceanSystem, private sky: SkyAtmosphere, private audio: AudioEngine) {
@@ -64,7 +63,7 @@ export class SignatureDirector {
     const previous = this.cueId;
     this.startPose=this.controller.getPose();
     this.portalEntry=cueId==="S02-01"&&!instant&&direction==="forward"&&previous.startsWith("S01");
-    this.instant=instant;this.boundaryMapped=false;
+    this.instant=instant;
     this.departingYard=previous==="S02-03"&&!this.handles(cueId);
     this.cueId=cueId;this.progress=instant?1:0;this.lastImpact=-1;
     const retainedDistance = this.handles(cueId) ? 0 : this.shared.shipRoot.position.z;
@@ -125,6 +124,7 @@ export class SignatureDirector {
       this.ocean.mesh.visible=true;return;
     }
     if(this.cueId==="S02-01") {
+      this.ocean.mesh.visible=false;
       const crossed=!this.portalEntry||progress>=GLASS_CROSSING;
       this.setWorld(crossed);this.portal.setEnabled(!crossed);
       this.assembly?.sample(crossed?0:1,crossed);this.ocean.setDock(crossed,0);this.yard.setGate(0);
@@ -135,17 +135,18 @@ export class SignatureDirector {
       } else {
         const q=this.portalEntry?(progress-GLASS_CROSSING)/(1-GLASS_CROSSING):progress;
         const entry=throughGlass([anchor[0]+side*0.018,anchor[1],anchor[2]],anchor,side);
-        if(this.portalEntry&&!this.boundaryMapped) {
-          this.controller.rebaseEntry(entry,[0,10,107]);this.boundaryMapped=true;
-        }
-        // A spatial camera dolly leaves the aperture, then climbs over the working drawing.
+        // The same rigid rotation as the live render. Pure sampling makes crossing reversible.
         const p=smooth(q);
-        this.pose(mixPoint(entry,[12,76,105],p),mixPoint([0,10,107],[0,-4,0],p),32+14*p,this.portalEntry?q:this.progress);
+        const position=cubic(entry,[0,18,104],[12,16,75],[12,-2.8,76],p);
+        const lookAt=mixPoint([0,10,107.018],[0,-4.4,24],p);
+        if(this.portalEntry&&!this.instant)this.controller.sampleWorldPose({position,lookAt,fov:32+16*p,swayAmount:0});
+        else this.pose(position,lookAt,32+16*p);
       }
       return;
     }
     this.setWorld(true);this.portal.setEnabled(false);this.title.visible=false;
     if(this.cueId==="S02-02") {
+      this.ocean.mesh.visible=false;
       this.assembly?.sample(progress,true);this.ocean.setDock(true,0);this.yard.setGate(0);
       // Lower and orbit around the rising structure, keeping keel and mast construction in frame.
       const camera=constructionCamera(progress);
@@ -155,12 +156,13 @@ export class SignatureDirector {
       return;
     }
     if(this.cueId==="S02-03") {
+      this.ocean.mesh.visible=true;
       const state=departureState(progress);
       this.assembly?.sample(1,true);this.yard.setGate(state.gate);this.ocean.setDock(true,state.flood);
       this.shared.shipRoot.position.z=state.distance;
       this.ocean.setShipMotion(this.shared.shipRoot.position,state.wake);
       const p=smooth(progress);
-      this.pose(mixPoint([48,25,118],[70,25,298],p),[0,13,state.distance],50-8*p);
+      this.pose(mixPoint([42,22,106],[70,25,298],p),[0,13,state.distance],46-4*p);
     }
   }
 
@@ -170,6 +172,7 @@ export class SignatureDirector {
   }
   sampleEnvironment(progress:number) {
     if(!this.handles(this.cueId)) {
+      this.ocean.mesh.visible=true;
       const inside=this.cueId.startsWith("S03")||this.cueId.startsWith("S06")||this.cueId==="S04-01";
       this.yard.group.traverse(o=>{if(o instanceof THREE.Light){
         if(o.userData["baseIntensity"]===undefined)o.userData["baseIntensity"]=o.intensity;

@@ -3,8 +3,9 @@ import {clamp01} from "./signatureRules";
 export function clockTravel(cue:string,progress:number,time:number) {
   if(cue==="S06-03")return 0;
   if(cue==="S06-02")return progress>=1?0:-((1-clamp01(progress))**3)*0.2;
-  return Math.sin(time*0.1)*0.025;
+  return time*Math.PI/1800;
 }
+export function clockApproach(start:number,progress:number){return start*((1-clamp01(progress))**3);}
 export function isRoomCue(cue:string){return cue.startsWith("S03")||cue.startsWith("S06")||cue==="S04-01";}
 export function assemblyExplodeOffset(value:unknown,amount:number):[number,number,number] {
   if(amount<=0)return [0,0,0];

@@ -2,6 +2,22 @@
 
 Audit date: 4 December 2026. This is a production acceptance register, **not a claim of implementation**.
 
+## Current E production revision — 4 December 2026, after Leon's continuation approval
+
+The tables below remain the original baseline audit; their “missing” and placeholder-model statements are not the current asset inventory. Current manifest uses v3, with rooms retained in both tiers.
+
+- T02 revision: correct rigid portal rotation, 4 mm near plane, zero glass distortion/sheens at the boundary, destination sampling independent of seek history. Desktop/mobile boundary and seek playback verified; no claim of perfect final optical match.
+- T03/T04 revision: existing v3 construction retained, camera begins 2.05 m above the drawing and rises with the growing ship; final reveal is closer than the previous 118 m/25 m pose.
+- T06/T11: model-derived room routes and hinged state entrance; Drawing Room, Dining Room, corridor/crew, chart house and same physical clock. Clock advances monotonically and slows from its actual entry to original 15:01. Spatial clipping/room lighting still require iterative review; no engine-room asset exists in supplied v3.
+- T07/T08: actual Natural Earth raised land on a physical v3 chart, growing chart environment, animated **two source-supported endpoint links**, port markers and verified counters. No fabricated globe-spanning itinerary. The network ambition remains blocked by complete historical voyage data.
+- T09/T10: Natural Earth clipped Aden coastline (stylised elevation), labeled storm/red-water metaphor, rain/lightning, asset-derived launches, representative passengers, selected verified evacuation figures. This is **not** an exact photographic reconstruction or full historical boat inventory.
+- T12: Leon's screenshot analyzed in ARCHIVE_IMAGE_ANALYSIS.md; later clean 2157×1618 original and user-supplied MOD/OGL v3 statement enable the **unaltered** archival destination and history-to-present dissolve. Exact exposure date/place/photographer remain unverified; perfect lens/silhouette match is not claimed. No AI repainting or substitution by the unrelated 1958 photograph.
+- T13: S06-03 exits the same Drawing Room into the aerial/archive composition; S07-01 inherits that aerial and image opacity while stylised Leith quays/gangway and brighter air develop. Date labels distinguish arrival from opening. Exact Ocean Terminal/Edinburgh surroundings remain missing.
+- T14: actual same-root ship translation continues through the final sentence, with wake and no visibility switch. This is a symbolic closing, not a claim that the museum ship currently sails.
+- Living sea/clouds continue while presenter pause holds narrative/clock/camera. Recorded sound layers, independently mixed production audio, authentic image quartet, offline delivery and real-device benchmarks remain outside this E revision.
+
+Source evidence: SOURCES.md and ASSET_LICENSES.md. The 39 rule tests pass, including proper rigid portal mapping, entry immutability on seek, cable visibility, concrete historical values and real final ship displacement. All 21 SPACE entries passed on desktop/mobile with a persistent camera and original archive identity. See S03_S08_GATE5.md for visible limitations. No E effect is marked Accepted merely because it is implemented.
+
 ## Authority and current checkpoint
 
 - Original master directive, including the approved speech: [MASTER_DIRECTIVE.txt](MASTER_DIRECTIVE.txt), preserved verbatim.

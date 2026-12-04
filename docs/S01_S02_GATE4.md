@@ -2,6 +2,8 @@
 
 4 December 2026. Authorized by Leon: build S01/S02 now against the synced Blender v1, while Blender refinement continues separately. **Implemented for review; not user-accepted or device-certified.**
 
+**Later revision:** Leon approved proceeding to E at 01:53 UTC. v3 is now active. The porthole mapping has been corrected to a proper rigid rotation with a 4 mm near plane and reversible sampling; construction now begins close to the dock floor and rises with the ship. Presenter pause holds narrative/camera/clock while sea/cloud ambience continues. The v1-specific evidence below is preserved as the original gate report, not a description of the latest asset inventory. Current E status is in CINEMATIC_REQUIREMENTS.md.
+
 ## Actual geometry and motion
 
 - Synced `britannia_high.glb`: 1.08 MB, 40,259 triangles, 38 meshes, nine actual anchors; no embedded animation clips. Runtime retains its meter/+Z/waterline frame without renormalizing.

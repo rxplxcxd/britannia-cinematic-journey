@@ -195,7 +195,7 @@ export function resolveCueChoreography(
     case "s05_evacuation_figures":
       return {
         camera: {
-          position: [-34, 9.2, bow.z + 24],
+          position: [-35, 14, 80],
           lookAt: [0, 9.5, 12],
           fov: 36,
           swayAmount: 1.15,
@@ -268,7 +268,7 @@ export function resolveCueChoreography(
       return {
         camera: { position: [-140, 24, -185], lookAt: [0, 6, 12], fov: 44, swayAmount: 0.2 },
         mistVeilMultiplier: 1.0,
-        shipOpacityVisibility: false,
+        shipOpacityVisibility: true,
         showTitleOverlay: false,
         showFinalSentence: true,
         buoyancyScale: 0.4,

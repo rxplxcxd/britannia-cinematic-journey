@@ -6,7 +6,7 @@ import type { SharedObjects } from "../core/SharedObjects";
 /** Live, perspective-correct render through a physical aperture. No image overlay or independent frame loop. */
 export class PortholePortal {
   readonly group = new THREE.Group();
-  readonly camera = new THREE.PerspectiveCamera(32,1,0.025,1400);
+  readonly camera = new THREE.PerspectiveCamera(32,1,0.004,1400);
   private target = new THREE.WebGLRenderTarget(512,512,{type:THREE.HalfFloatType});
   private material: THREE.ShaderMaterial;
   private geometries: THREE.BufferGeometry[]=[];
@@ -21,9 +21,12 @@ export class PortholePortal {
     this.group.name="TRUE_3D_PORTHOLE_PORTAL";
     this.material=new THREE.ShaderMaterial({
       side:THREE.DoubleSide,
-      uniforms:{uPortal:{value:this.target.texture},uTint:{value:surfaceColor("ink")},uDistortion:{value:0.008},uReflect:{value:surfaceColor("sky")}},
+      uniforms:{uPortal:{value:this.target.texture},uTint:{value:surfaceColor("ink")},uDistortion:{value:0.008},uReflect:{value:surfaceColor("sky")},uGlass:{value:1}},
       vertexShader:`varying vec4 vClip; varying vec2 vUv; void main(){ vUv=uv; vClip=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=vClip; }`,
-      fragmentShader:`uniform sampler2D uPortal;uniform vec3 uTint;uniform vec3 uReflect;uniform float uDistortion;varying vec4 vClip;varying vec2 vUv;void main(){vec2 uv=vClip.xy/vClip.w*0.5+0.5;vec2 q=(vUv-0.5)*2.0;float r=dot(q,q);uv+=q*r*uDistortion;vec3 col=texture2D(uPortal,clamp(uv,0.001,0.999)).rgb;float rim=smoothstep(0.35,1.0,r);float sheen=pow(max(0.0,1.0-abs(q.x+q.y*0.55-0.4)),24.0);col=mix(col,uReflect,rim*0.13)+uTint*sheen*0.045;gl_FragColor=vec4(col,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`,
+      fragmentShader:`uniform sampler2D uPortal;uniform vec3 uTint;uniform vec3 uReflect;uniform float uDistortion;uniform float uGlass;varying vec4 vClip;varying vec2 vUv;void main(){vec2 uv=vClip.xy/vClip.w*0.5+0.5;vec2 q=(vUv-0.5)*2.0;float r=dot(q,q);uv+=q*r*uDistortion*uGlass;vec3 col=texture2D(uPortal,clamp(uv,0.001,0.999)).rgb;float rim=smoothstep(0.35,1.0,r);float sheen=pow(max(0.0,1.0-abs(q.x+q.y*0.55-0.4)),24.0);col=mix(col,uReflect,rim*0.13*uGlass)+uTint*sheen*0.045*uGlass;gl_FragColor=vec4(col,1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }`,
     });
     this.materials.push(this.material);
     const disk=new THREE.Mesh(this.own(new THREE.CircleGeometry(0.274,64)),this.material);
@@ -64,6 +67,8 @@ export class PortholePortal {
     const anchorWorld=this.group.getWorldPosition(new THREE.Vector3());
     const worldAnchor:Point3=[anchorWorld.x,anchorWorld.y,anchorWorld.z];
     const position:Point3=[source.position.x,source.position.y,source.position.z];
+    const glass=this.material.uniforms["uGlass"];
+    if(glass)glass.value=THREE.MathUtils.smoothstep(Math.abs(position[0]-worldAnchor[0]),0.025,0.3);
     this.camera.position.set(...throughGlass(position,worldAnchor,this.side));
     source.getWorldDirection(this.look);
     const target:Point3=[position[0]+this.look.x,position[1]+this.look.y,position[2]+this.look.z];

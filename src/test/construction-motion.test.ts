@@ -2,18 +2,18 @@ import {describe,it,expect} from "vitest";
 import {cablePoint,constructionCamera,cubic,materialWindow} from "../cinematic/constructionMotion";
 
 describe("material-aware Britannia refinement",()=>{
-  it("keeps elevated establishment then drops to a low-angle hull view and exterior reveal",()=>{
-    expect(constructionCamera(0).position).toEqual([12,76,105]);
-    expect(constructionCamera(0.48).position[1]).toBe(9);
-    expect(constructionCamera(0.48).position[2]).toBe(88);
-    expect(constructionCamera(1).position).toEqual([48,25,118]);
+  it("starts near the drydock floor and rises with the growing ship into a closer reveal",()=>{
+    expect(constructionCamera(0).position).toEqual([12,-2.8,76]);
+    expect(constructionCamera(0.48).position[1]).toBe(8);
+    expect(constructionCamera(0.48).position[2]).toBe(79);
+    expect(constructionCamera(1).position).toEqual([42,22,106]);
   });
   it("camera remains outside hull and inside the entrance sightline throughout construction",()=>{
     for(let i=0;i<=100;i++) {
       const pose=constructionCamera(i/100);
-      expect(pose.position[2]).toBeGreaterThan(85);
+      expect(pose.position[2]).toBeGreaterThan(70);
       expect(Math.abs(pose.position[0])).toBeLessThanOrEqual(49);
-      expect(pose.position[1]).toBeGreaterThanOrEqual(8);
+      expect(pose.position[1]).toBeGreaterThanOrEqual(-2.8);
     }
   });
   it("steel and planks have distinct assembly windows, supports precede rails",()=>{

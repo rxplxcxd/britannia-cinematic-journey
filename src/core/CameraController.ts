@@ -20,6 +20,8 @@ export class CameraController {
   private entryCount=0;
 
   constructor(private camera:THREE.PerspectiveCamera) {
+    // The aperture must cover the frame before the near plane cuts away its glass.
+    this.camera.near=0.004;
     this.entry={position:camera.position.toArray() as [number,number,number],lookAt:[0,9,4],fov:camera.fov,swayAmount:0};
     this.applyPoseInstant(this.entry);
   }
@@ -62,6 +64,14 @@ export class CameraController {
   rebaseEntry(position:[number,number,number],lookAt:[number,number,number]) {
     this.entry={...this.entry,position,lookAt};
     this.lookMatrix.lookAt(new THREE.Vector3(...position),new THREE.Vector3(...lookAt),this.up);this.entryQuaternion.setFromRotationMatrix(this.lookMatrix);
+  }
+
+  /** A spatial portal maps an already sampled world pose; never recapture or mutate cue entry on seek. */
+  sampleWorldPose(pose:CameraPose) {
+    this.basePosition.set(...pose.position);this.baseLookAt.set(...pose.lookAt);
+    this.logicalFov=pose.fov;this.swayAmount=pose.swayAmount??0;
+    this.lookMatrix.lookAt(this.basePosition,this.baseLookAt,this.up);
+    this.orientation.setFromRotationMatrix(this.lookMatrix);
   }
 
   getPose():CameraPose{return {position:this.basePosition.toArray() as [number,number,number],lookAt:this.baseLookAt.toArray() as [number,number,number],fov:this.logicalFov,swayAmount:this.swayAmount};}

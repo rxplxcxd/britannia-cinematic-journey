@@ -31,4 +31,14 @@ describe("persistent global camera",()=>{
     director.applyPoseInstant({position:[108,25,158],lookAt:[0,9,4],fov:44});
     expect(camera.position.toArray()).toEqual([108,25,158]);
   });
+  it("portal destination samples never overwrite the original cue entry, so seeking back is exact",()=>{
+    const camera=new THREE.PerspectiveCamera(32,1.6);const director=new CameraController(camera);
+    director.applyPoseInstant({position:[9,3.7,20],lookAt:[7,3.7,20],fov:32});director.beginCue("S02-01");
+    const before=camera.position.clone(),rotation=camera.quaternion.clone();
+    director.sampleWorldPose({position:[0,10,108],lookAt:[0,10,107],fov:32});director.update(0);
+    director.sampleWorldPose({position:[12,-2.8,76],lookAt:[0,-4.4,24],fov:48});director.update(0);
+    director.samplePath({position:[8.018,3.7,20],lookAt:[7,3.7,20],fov:32},0);director.update(0);
+    expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);expect(camera.quaternion.angleTo(rotation)).toBeLessThan(1e-7);
+    expect(camera.near).toBe(.004);
+  });
 });

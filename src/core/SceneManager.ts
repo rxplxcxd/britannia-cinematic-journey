@@ -17,6 +17,8 @@ import { resolveCueChoreography } from "../scenes/sceneChoreography";
 import { SignatureDirector } from "../cinematic/SignatureDirector";
 import { ShipPresentation } from "../cinematic/ShipPresentation";
 import {isRoomCue} from "../cinematic/shipArticulationRules";
+import {NarrativeDirector} from "../cinematic/NarrativeDirector";
+import {ArchiveMoment} from "../cinematic/ArchiveMoment";
 
 export interface StageOverlayState {
   showTitleOverlay: boolean;
@@ -42,6 +44,8 @@ export class SceneManager {
   readonly lighting: LightingSystem;
   readonly particles: ParticleSystem;
   readonly signature: SignatureDirector;
+  readonly narrative: NarrativeDirector;
+  readonly archive: ArchiveMoment;
   assetsReady = false;
   private assemblyAsset: THREE.Group | undefined;
   private blueprint:number[]|undefined;
@@ -112,6 +116,8 @@ export class SceneManager {
     // Synchronously mount placeholder so frame 0 has full ship geometry + anchors immediately
     const syncResult = this.shipLoader.mountPlaceholderSync();
     this.signature = new SignatureDirector(this.scene, params.camera, this.shared, this.cameraController, this.ocean, this.sky, this.audio);
+    this.narrative = new NarrativeDirector(this.scene,this.shared);
+    this.archive = new ArchiveMoment(this.scene,params.camera,this.shared);
     this.overlayState = {
       ...this.overlayState,
       shipSource: syncResult.source,
@@ -137,6 +143,8 @@ export class SceneManager {
     }
     this.shipPresentation=new ShipPresentation(this.shared);
     this.signature.rebuildShip(this.assemblyAsset,this.blueprint);
+    this.narrative.rebuildShip();
+    this.archive.rebuildShip();
     this.shipPresentation.prepare(this.cueController.snapshot().cue.id);
     this.assetsReady = true;
     if (result.source !== this.overlayState.shipSource || result.modelPath !== this.overlayState.shipModelPath) {
@@ -165,6 +173,9 @@ export class SceneManager {
       this.shipPresentation?.dispose();
       this.shipPresentation=new ShipPresentation(this.shared);
       this.signature.rebuildShip(this.assemblyAsset,this.blueprint);
+      this.narrative.rebuildShip();
+      this.archive.rebuildShip();
+      this.narrative.sample(this.timeline.progress());
       this.signature.sample(this.timeline.progress());
       this.shipPresentation.prepare(this.cueController.snapshot().cue.id);
       this.shipPresentation.sample(this.timeline.progress());
@@ -198,11 +209,13 @@ export class SceneManager {
     }
     const duration = instant ? 0.001 : Math.max(1.2, snapshot.cue.expectedDurationSec);
 
-    this.shared.shipRoot.visible = choreo.shipOpacityVisibility;
+    this.shared.shipRoot.visible = true;
     this.buoyancyScale = choreo.buoyancyScale;
     this.audio.triggerEvent(snapshot.cue.soundEvent);
     this.signature.prepare(snapshot.cue.id, instant, direction);
     this.shipPresentation?.prepare(snapshot.cue.id);
+    this.narrative.prepare(snapshot.cue.id,instant);
+    this.archive.prepare(snapshot.cue.id);
     const signatureCue = this.signature.handles(snapshot.cue.id);
 
     this.overlayState = {
@@ -222,13 +235,18 @@ export class SceneManager {
           tl.to(progress, {value: 1, duration, ease: "none", onUpdate: () => this.signature.sample(progress.value)}, 0);
         } else if (instant) {
           const path=this.shipPresentation?.waypoints(snapshot.cue.id);
-          this.cameraController.applyPoseInstant(path?.at(-1)??choreo.camera);
+          this.cameraController.applyPoseInstant(this.narrative.cameraPose(snapshot.cue.id,1)??path?.at(-1)??choreo.camera);
+        } else if(this.narrative.cameraPose(snapshot.cue.id,0)) {
+          const progress={p:0};tl.to(progress,{p:1,duration,ease:"none",onUpdate:()=>{
+            const pose=this.narrative.cameraPose(snapshot.cue.id,progress.p);
+            if(pose)this.cameraController.samplePath(pose,progress.p);
+          }},0);
         } else {
           const path=this.shipPresentation?.waypoints(snapshot.cue.id);
           if(path?.length)this.cameraController.addWaypointsToTimeline(tl,path,duration);
           else this.cameraController.addPoseToTimeline(tl, choreo.camera, duration, choreo.ease, 0);
         }
-        const roomProgress={p:0};tl.to(roomProgress,{p:1,duration,ease:"none",onUpdate:()=>{this.shipPresentation?.sample(roomProgress.p);this.signature.sampleEnvironment(roomProgress.p);}},0);
+        const roomProgress={p:0};tl.to(roomProgress,{p:1,duration,ease:"none",onUpdate:()=>{this.shipPresentation?.sample(roomProgress.p);this.signature.sampleEnvironment(roomProgress.p);this.narrative.sample(roomProgress.p);this.archive.sample(roomProgress.p);}},0);
       },
       {
         onStart: () => this.cueController.setTransitioning(true),
@@ -244,15 +262,14 @@ export class SceneManager {
   step(rawDelta: number): void {
     const dt = Math.min(Math.max(rawDelta, 0), 0.05);
     const paused = this.timeline.isPaused();
-    if (!paused) {
-      this.elapsedSec += dt;
-      this.timeline.step(dt);
-    }
+    // Presenter pause holds narrative/clock/camera, not the living sea and clouds.
+    this.elapsedSec += dt;
+    if (!paused) this.timeline.step(dt);
 
     // Heavy, deliberate ship buoyancy (roll + pitch + slight heave)
     const signature = this.signature.handles(this.cueController.snapshot().cue.id);
     const cueId = this.cueController.snapshot().cue.id;
-    const b = signature && (cueId.startsWith("S02") || cueId === "S01-03" || cueId === "S01-02") ? 0 : this.buoyancyScale;
+    const b = isRoomCue(cueId)||cueId.startsWith("S04")||cueId.startsWith("S07")||signature && (cueId.startsWith("S02") || cueId === "S01-03" || cueId === "S01-02") ? 0 : this.buoyancyScale;
     this.shared.shipRoot.position.y = Math.sin(this.elapsedSec * 0.52) * 0.22 * b;
     this.shared.shipRoot.rotation.z = Math.sin(this.elapsedSec * 0.44 + 0.6) * 0.014 * b;
     this.shared.shipRoot.rotation.x = Math.cos(this.elapsedSec * 0.36) * 0.007 * b;
@@ -262,8 +279,10 @@ export class SceneManager {
     if (!paused) this.particles.update(dt);
     this.cameraController.update(this.elapsedSec);
     if (!paused) this.signature.update(this.elapsedSec);
-    this.shipPresentation?.update(this.elapsedSec);
-    const room=isRoomCue(cueId);
+    this.shipPresentation?.update(paused?0:dt);
+    this.narrative.update(this.elapsedSec);
+    this.archive.update(this.elapsedSec);
+    const room=isRoomCue(cueId)&&!(cueId==="S06-03"&&this.timeline.progress()>.7)||cueId==="S04-02"&&this.timeline.progress()<.35;
     const environmentScale=room?1-THREE.MathUtils.smoothstep(this.timeline.progress(),0.1,0.65):1;
     this.lighting.group.traverse(object=>{if(object instanceof THREE.Light){
       if(object.userData["roomBaseIntensity"]===undefined)object.userData["roomBaseIntensity"]=object.intensity;
@@ -271,7 +290,7 @@ export class SceneManager {
       else if(object.intensity===0)object.intensity=Number(object.userData["roomBaseIntensity"]);
     }});
     this.signature.render(this.renderer, this.quality);
-    if (cueId !== "S02-03") this.ocean.setShipMotion(this.shared.shipRoot.position, 0);
+    if (cueId !== "S02-03") this.ocean.setShipMotion(this.shared.shipRoot.position,cueId.startsWith("S08")?.35:0);
 
     const info = this.renderer.info;
     this.perfMonitor.recordFrame(rawDelta, {
@@ -303,6 +322,8 @@ export class SceneManager {
       paused: this.timeline.isPaused(),
       signature: this.signature.getState(),
       shipPresentation:this.shipPresentation?.getState(),
+      narrative:this.narrative.getState(),
+      archive:this.archive.getState(),
     };
   }
 
@@ -315,6 +336,8 @@ export class SceneManager {
     this.timeline.dispose();
     this.cameraController.dispose();
     this.signature.dispose();
+    this.narrative.dispose();
+    this.archive.dispose();
     this.shipPresentation?.dispose();
     this.shipLoader.dispose();
     this.ocean.dispose();
