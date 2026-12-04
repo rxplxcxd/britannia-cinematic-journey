@@ -25,10 +25,18 @@ export class CameraController {
     this.basePosition.set(pose.position[0], pose.position[1], pose.position[2]);
     this.baseLookAt.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
     this.swayAmount = pose.swayAmount ?? 0.45;
-    this.camera.fov = pose.fov;
+    this.camera.fov = this.responsiveFov(pose.fov);
     this.camera.updateProjectionMatrix();
     this.camera.position.copy(this.basePosition);
     this.camera.lookAt(this.baseLookAt);
+  }
+
+  private responsiveFov(fov: number): number {
+    return Math.min(110, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * Math.max(1, 1.25 / this.camera.aspect))));
+  }
+
+  getPose(): CameraPose {
+    return {position: [this.basePosition.x, this.basePosition.y, this.basePosition.z], lookAt: [this.baseLookAt.x, this.baseLookAt.y, this.baseLookAt.z], fov: this.camera.fov, swayAmount: this.swayAmount};
   }
 
   addPoseToTimeline(
@@ -67,7 +75,7 @@ export class CameraController {
     tl.to(
       fovProxy,
       {
-        value: pose.fov,
+        value: this.responsiveFov(pose.fov),
         duration: durationSec,
         ease,
         onUpdate: () => {

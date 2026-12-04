@@ -9,6 +9,7 @@ export interface InputHandlerCallbacks {
   onToggleMute: () => void;
   onEscape: () => void;
   onInteraction: () => void;
+  onTogglePause: () => void;
 }
 
 export function attachPresentationInputs(
@@ -28,6 +29,10 @@ export function attachPresentationInputs(
     cb.onInteraction();
 
     switch (e.code) {
+      case "KeyP":
+        e.preventDefault();
+        cb.onTogglePause();
+        break;
       case "Space":
       case "ArrowRight":
         e.preventDefault();

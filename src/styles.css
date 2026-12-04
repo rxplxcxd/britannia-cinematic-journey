@@ -82,6 +82,18 @@
 }
 
 :root {
+  --cinema-steel: oklch(0.44 0.018 210);
+  --cinema-concrete: oklch(0.65 0.012 85);
+  --cinema-brick: oklch(0.42 0.055 32);
+  --cinema-timber: oklch(0.5 0.045 75);
+  --cinema-paper: oklch(0.32 0.065 229);
+  --cinema-ink: oklch(0.89 0.035 199);
+  --cinema-lamp: oklch(0.93 0.065 83);
+  --cinema-brass: oklch(0.7 0.12 84);
+  --cinema-sky: oklch(0.57 0.035 228);
+  --cinema-shadow: oklch(0.19 0.015 212);
+  --cinema-water: oklch(0.38 0.055 213);
+  --cinema-foam: oklch(0.9 0.018 215);
   --radius: 0.625rem;
   --navy-deep: oklch(0.145 0.032 252);
   --navy-midnight: oklch(0.205 0.044 250);

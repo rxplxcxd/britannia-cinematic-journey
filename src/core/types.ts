@@ -98,6 +98,10 @@ export interface QualityConfig {
 export type AnchorName =
   | "ANCHOR_porthole_01"
   | "ANCHOR_hull_track"
+  | "ANCHOR_hull_track_start"
+  | "ANCHOR_hull_track_end"
+  | "ANCHOR_bridge"
+  | "ANCHOR_funnel"
   | "ANCHOR_deck_entry"
   | "ANCHOR_interior_door"
   | "ANCHOR_bow"

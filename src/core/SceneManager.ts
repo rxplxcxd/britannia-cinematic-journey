@@ -14,6 +14,7 @@ import { SkyAtmosphere } from "../world/SkyAtmosphere";
 import { LightingSystem } from "../world/LightingSystem";
 import { ParticleSystem } from "../world/ParticleSystem";
 import { resolveCueChoreography } from "../scenes/sceneChoreography";
+import { SignatureDirector } from "../cinematic/SignatureDirector";
 
 export interface StageOverlayState {
   showTitleOverlay: boolean;
@@ -38,6 +39,8 @@ export class SceneManager {
   readonly sky: SkyAtmosphere;
   readonly lighting: LightingSystem;
   readonly particles: ParticleSystem;
+  readonly signature: SignatureDirector;
+  assetsReady = false;
 
   private readonly scene: THREE.Scene;
   private readonly renderer: THREE.WebGLRenderer;
@@ -103,6 +106,7 @@ export class SceneManager {
 
     // Synchronously mount placeholder so frame 0 has full ship geometry + anchors immediately
     const syncResult = this.shipLoader.mountPlaceholderSync();
+    this.signature = new SignatureDirector(this.scene, params.camera, this.shared, this.cameraController, this.ocean, this.sky, this.audio);
     this.overlayState = {
       ...this.overlayState,
       shipSource: syncResult.source,
@@ -114,6 +118,8 @@ export class SceneManager {
   async initialize(): Promise<void> {
     const result = await this.shipLoader.mountShip(this.quality);
     if (this.disposed) return;
+    this.signature.rebuildShip();
+    this.assetsReady = true;
     if (result.source !== this.overlayState.shipSource || result.modelPath !== this.overlayState.shipModelPath) {
       this.overlayState = {
         ...this.overlayState,
@@ -132,8 +138,13 @@ export class SceneManager {
     this.sky.setQuality(cfg);
     this.lighting.setQuality(cfg);
     this.particles.setQuality(cfg);
+    const oldPath = this.shared.getShipSource().modelPath;
     const result = await this.shipLoader.mountShip(tier);
     if (this.disposed) return;
+    if (oldPath !== result.modelPath) {
+      this.signature.rebuildShip();
+      this.signature.sample(this.timeline.progress());
+    }
     this.overlayState = {
       ...this.overlayState,
       shipSource: result.source,
@@ -148,20 +159,28 @@ export class SceneManager {
       this.audio.triggerEvent("ui_chime");
       return;
     }
-    this.applyCue(event.snapshot, false);
+    this.applyCue(event.snapshot, event.direction === "backward", event.direction);
   }
 
-  applyCue(snapshot: CueStateSnapshot, instant: boolean): void {
+  applyCue(snapshot: CueStateSnapshot, instant: boolean, direction = "forward"): void {
+    this.timeline.killActive();
     const choreo = resolveCueChoreography(snapshot.cue, snapshot.scene, this.shared);
+    if (!this.signature.handles(snapshot.cue.id)) {
+      const z = this.shared.shipRoot.position.z;
+      choreo.camera.position[2] += z;
+      choreo.camera.lookAt[2] += z;
+    }
     const duration = instant ? 0.001 : Math.max(1.2, snapshot.cue.expectedDurationSec);
 
     this.shared.shipRoot.visible = choreo.shipOpacityVisibility;
     this.buoyancyScale = choreo.buoyancyScale;
     this.audio.triggerEvent(snapshot.cue.soundEvent);
+    this.signature.prepare(snapshot.cue.id, instant, direction);
+    const signatureCue = this.signature.handles(snapshot.cue.id);
 
     this.overlayState = {
       ...this.overlayState,
-      showTitleOverlay: choreo.showTitleOverlay,
+      showTitleOverlay: !signatureCue && choreo.showTitleOverlay,
       showFinalSentence: choreo.showFinalSentence,
     };
     this.onOverlayChange(this.overlayState);
@@ -170,7 +189,11 @@ export class SceneManager {
       (tl) => {
         this.transitions.blendAtmosphere(tl, snapshot.scene.atmosphere, duration);
         this.sky.setMistVeil(tl, choreo.mistVeilMultiplier, duration);
-        if (instant) {
+        if (snapshot.cue.id === "S01-01") tl.to(this.sky.fog, {density: 0.0038, duration}, 0);
+        if (signatureCue) {
+          const progress = {value: instant ? 1 : 0};
+          tl.to(progress, {value: 1, duration, ease: "none", onUpdate: () => this.signature.sample(progress.value)}, 0);
+        } else if (instant) {
           this.cameraController.applyPoseInstant(choreo.camera);
         } else {
           this.cameraController.addPoseToTimeline(tl, choreo.camera, duration, choreo.ease, 0);
@@ -189,18 +212,27 @@ export class SceneManager {
 
   step(rawDelta: number): void {
     const dt = Math.min(Math.max(rawDelta, 0), 0.05);
-    this.elapsedSec += dt;
+    const paused = this.timeline.isPaused();
+    if (!paused) {
+      this.elapsedSec += dt;
+      this.timeline.step(dt);
+    }
 
     // Heavy, deliberate ship buoyancy (roll + pitch + slight heave)
-    const b = this.buoyancyScale;
+    const signature = this.signature.handles(this.cueController.snapshot().cue.id);
+    const cueId = this.cueController.snapshot().cue.id;
+    const b = signature && (cueId.startsWith("S02") || cueId === "S01-03" || cueId === "S01-02") ? 0 : this.buoyancyScale;
     this.shared.shipRoot.position.y = Math.sin(this.elapsedSec * 0.52) * 0.22 * b;
     this.shared.shipRoot.rotation.z = Math.sin(this.elapsedSec * 0.44 + 0.6) * 0.014 * b;
     this.shared.shipRoot.rotation.x = Math.cos(this.elapsedSec * 0.36) * 0.007 * b;
 
     this.ocean.update(this.elapsedSec);
     this.sky.update(this.elapsedSec);
-    this.particles.update(dt);
+    if (!paused) this.particles.update(dt);
     this.cameraController.update(this.elapsedSec);
+    if (!paused) this.signature.update(this.elapsedSec);
+    this.signature.render(this.renderer, this.quality);
+    if (cueId !== "S02-03") this.ocean.setShipMotion(this.shared.shipRoot.position, 0);
 
     const info = this.renderer.info;
     this.perfMonitor.recordFrame(rawDelta, {
@@ -229,6 +261,8 @@ export class SceneManager {
       camera: this.cameraController.getState(),
       perf: this.perfMonitor.snapshot(),
       audio: this.audio.getMeters(),
+      paused: this.timeline.isPaused(),
+      signature: this.signature.getState(),
     };
   }
 
@@ -240,11 +274,17 @@ export class SceneManager {
     }
     this.timeline.dispose();
     this.cameraController.dispose();
+    this.signature.dispose();
     this.shipLoader.dispose();
     this.ocean.dispose();
     this.sky.dispose();
     this.lighting.dispose();
     this.particles.dispose();
     this.assetLoader.dispose();
+  }
+
+  setPaused(paused: boolean): void {
+    this.timeline.setPaused(paused);
+    this.audio.setPaused(paused);
   }
 }

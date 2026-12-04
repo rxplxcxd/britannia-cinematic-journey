@@ -13,6 +13,7 @@ export class TimelineManager {
   ): gsap.core.Timeline {
     this.killActive();
     const tl = gsap.timeline({
+      paused: true,
       defaults: { ease: "power2.inOut" },
       onStart: () => {
         options?.onStart?.();
@@ -23,9 +24,7 @@ export class TimelineManager {
     });
     build(tl);
     this.activeTimeline = tl;
-    if (this.paused) {
-      tl.pause();
-    }
+    options?.onStart?.();
     return tl;
   }
 
@@ -38,9 +37,17 @@ export class TimelineManager {
 
   setPaused(paused: boolean): void {
     this.paused = paused;
-    if (!this.activeTimeline) return;
-    if (paused) this.activeTimeline.pause();
-    else this.activeTimeline.resume();
+  }
+
+  /** The SceneManager clock is authoritative, including deterministic dev simulation. */
+  step(delta: number): void {
+    if (this.paused || !this.activeTimeline) return;
+    const tl = this.activeTimeline;
+    tl.totalTime(Math.min(tl.duration(), tl.totalTime() + delta), false);
+  }
+
+  seek(progress: number): void {
+    this.activeTimeline?.totalProgress(Math.max(0, Math.min(1, progress)), false);
   }
 
   isPaused(): boolean {
@@ -48,7 +55,7 @@ export class TimelineManager {
   }
 
   isActive(): boolean {
-    return this.activeTimeline?.isActive() ?? false;
+    return this.activeTimeline ? this.activeTimeline.totalProgress() < 1 : false;
   }
 
   progress(): number {

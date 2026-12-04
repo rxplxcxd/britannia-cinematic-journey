@@ -7,6 +7,10 @@ import { buildBritanniaPlaceholder } from "./BritanniaPlaceholder";
 const EXPECTED_ANCHORS: AnchorName[] = [
   "ANCHOR_porthole_01",
   "ANCHOR_hull_track",
+  "ANCHOR_hull_track_start",
+  "ANCHOR_hull_track_end",
+  "ANCHOR_bridge",
+  "ANCHOR_funnel",
   "ANCHOR_deck_entry",
   "ANCHOR_interior_door",
   "ANCHOR_bow",
@@ -29,6 +33,8 @@ export class BritanniaLoader {
   private readonly assetLoader: AssetLoader;
   private readonly shared: SharedObjects;
   private currentCleanup: (() => void) | null = null;
+  private mountedPath: string | null = null;
+  private requestId = 0;
 
   constructor(assetLoader: AssetLoader, shared: SharedObjects) {
     this.assetLoader = assetLoader;
@@ -55,6 +61,7 @@ export class BritanniaLoader {
   }
 
   async mountShip(quality: QualityTier): Promise<ShipLoadResult> {
+    const requestId = ++this.requestId;
     const manifest = await this.assetLoader.loadManifest();
     const preferredUrl =
       quality === "performance"
@@ -62,13 +69,16 @@ export class BritanniaLoader {
         : (manifest?.models.shipHigh ?? manifest?.models.shipPerformance ?? null);
 
     if (preferredUrl) {
+      if (preferredUrl === this.mountedPath) return {source: "blender-glb", modelPath: preferredUrl, anchorCount: this.shared.anchors.size};
       try {
         const gltf = await this.assetLoader.loadGLB(preferredUrl);
+        if (requestId !== this.requestId) return { ...this.shared.getShipSource(), anchorCount: this.shared.anchors.size };
         this.unmountCurrent();
         const clone = gltf.scene.clone(true);
         clone.name = "BRITANNIA_BLENDER_MODEL";
         this.shared.shipRoot.add(clone);
         this.shared.setShipSource("blender-glb", preferredUrl);
+        this.mountedPath = preferredUrl;
         this.extractAnchorsFromHierarchy(clone);
         this.currentCleanup = () => {
           this.shared.shipRoot.remove(clone);
@@ -112,6 +122,7 @@ export class BritanniaLoader {
   }
 
   dispose(): void {
+    this.requestId++;
     this.unmountCurrent();
   }
 }

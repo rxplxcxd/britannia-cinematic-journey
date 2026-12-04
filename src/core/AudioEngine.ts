@@ -16,11 +16,19 @@ export class AudioEngine {
   private volume = 0.42;
   private unlocked = false;
   private clockInterval: number | null = null;
+  private paused = false;
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    if (!this.ctx) return;
+    if (paused) void this.ctx.suspend();
+    else if (this.unlocked && !document.hidden) void this.ctx.resume();
+  }
 
   unlock(): void {
     if (typeof window === "undefined") return;
     if (this.ctx) {
-      if (this.ctx.state === "suspended") {
+      if (this.ctx.state === "suspended" && !this.paused) {
         void this.ctx.resume();
       }
       this.unlocked = true;
@@ -120,7 +128,7 @@ export class AudioEngine {
     if (hidden) {
       this.stopClockTicks();
       void this.ctx.suspend();
-    } else if (this.unlocked) {
+    } else if (this.unlocked && !this.paused) {
       void this.ctx.resume();
     }
   }
@@ -131,6 +139,14 @@ export class AudioEngine {
     this.stopClockTicks();
 
     switch (event) {
+      case "shipyard_ambience":
+        this.ambienceGain.gain.setTargetAtTime(0.15, t, 0.7);
+        this.oceanFilter.frequency.setTargetAtTime(200, t, 0.6);
+        break;
+      case "shipyard_clank":
+        this.playLowSwell(180, 0.26, 0.09);
+        this.playLowSwell(720, 0.08, 0.025);
+        break;
       case "silence":
         this.ambienceGain.gain.setTargetAtTime(0.015, t, 0.6);
         this.oceanFilter.frequency.setTargetAtTime(160, t, 0.6);

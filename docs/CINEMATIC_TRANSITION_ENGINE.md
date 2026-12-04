@@ -1,10 +1,10 @@
 # Cinematic Transition Engine — implementation contract
 
-Status: **specification only, not implemented**. This develops Leon's requested central-engine direction without bypassing the approved C/D asset and review gates. Final acceptance requirements: [CINEMATIC_REQUIREMENTS.md](CINEMATIC_REQUIREMENTS.md).
+Status: **S01/S02 implementation delivered for Gate 4 review; later families remain specifications**. Leon authorized signature production on 4 December 2026 using the synced Blender v1. Actual scope and limitations: [S01_S02_GATE4.md](S01_S02_GATE4.md). Final acceptance requirements: [CINEMATIC_REQUIREMENTS.md](CINEMATIC_REQUIREMENTS.md).
 
 ## Current implementation versus target
 
-`SceneManager` is the single per-frame owner, `TimelineManager` owns one GSAP timeline and `TransitionManager` currently registers atmosphere-blend targets. Keep these foundations; extend them rather than introduce a second competing renderer, ship or frame loop. They do not yet implement portal, geometry morph, assembly, scene lifecycle, archive matching or unified audio pause.
+`SceneManager` remains the single per-frame owner. `TimelineManager` now advances its one paused GSAP timeline from that stepper, including dev simulation and shared pause. `SignatureDirector` samples S01/S02 model-derived assembly, portal crossing, yard gates and ship travel; `TransitionManager` retains atmosphere participants. Portal, blueprint/assembly and departure are implemented for review; archive matching and later scene actors are not. Web Audio context pause is shared; independent production sound transport remains outstanding.
 
 ## One authoritative state
 

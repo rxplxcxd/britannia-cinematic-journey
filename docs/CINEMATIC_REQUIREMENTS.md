@@ -20,6 +20,8 @@ The verified configuration contains 22 cue states: one initial state, 19 spoken-
 
 ### What actually exists now
 
+**Update after authorized S01/S02 production:** synced Blender v1 is integrated; live physical porthole/yard crossing, model-derived blueprint/frames/plate assembly, mechanical component order, gates/flooding, physical departure, moving wake and shared pause are implemented for Gate 4 review. See [S01_S02_GATE4.md](S01_S02_GATE4.md) for actual geometry, timings, reset evidence and remaining limitations. The original audit below is a dated baseline, not the current S01/S02 implementation state. T01–T05 and SYS01–SYS04 now have real S01/S02 participants; they are **reviewable, not Accepted** until Leon approves the checkpoint. S03–S08 and F/G/H remain unfinished.
+
 - Procedural 3D exterior ship, shared ship root, six named camera anchors and manifest-based GLB replacement.
 - Gerstner water with micro-normal detail, approximate sky/light reflection and fixed footprint foam; this is not actual ship reflection or a moving stern wake.
 - Shader sky with drifting clouds, layered mist planes plus exponential fog, particles and scene light/atmosphere blends; not true volumetric fog or a complete weather system.

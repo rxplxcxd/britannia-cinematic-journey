@@ -51,8 +51,8 @@
     "expectedDurationSec": 3.4,
     "pauseSec": 2,
     "soundEvent": "porthole_whoosh",
-    "nextState": "Camera centers on ANCHOR_porthole_01 brass frame ready for Phase D portal transition.",
-    "mustFinishBeforeNext": false,
+    "nextState": "Camera aligns with the real Blender porthole; the live shipyard is already visible through its brass-framed glass.",
+    "mustFinishBeforeNext": true,
     "pronunciationHints": ["Clydebank (/ˈklaɪd.bæŋk/)"]
   },
   {
@@ -62,11 +62,11 @@
     "label": "Blueprint Appears (Clydebank)",
     "speechTrigger": "After: 'After sea trials and final work, she entered service on the 11th of January, 1954.'",
     "animationId": "s02_blueprint_appear",
-    "expectedDurationSec": 3.2,
+    "expectedDurationSec": 7.5,
     "pauseSec": 2,
     "soundEvent": "shipyard_ambience",
-    "nextState": "Warm shipyard atmosphere; high-angle framing of Britannia's proportions (Phase D full blueprint).",
-    "mustFinishBeforeNext": false,
+    "nextState": "Camera crosses physical glass into the working drydock and climbs above a model-derived Britannia blueprint.",
+    "mustFinishBeforeNext": true,
     "pronunciationHints": ["Clydebank (/ˈklaɪd.bæŋk/)"]
   },
   {
@@ -76,11 +76,11 @@
     "label": "Begin Ship Construction",
     "speechTrigger": "Construction beat in Clydebank shipyard.",
     "animationId": "s02_construction_begin",
-    "expectedDurationSec": 3.5,
+    "expectedDurationSec": 22,
     "pauseSec": 2,
     "soundEvent": "shipyard_clank",
-    "nextState": "Dramatic low bow-quarter inspection framing (Phase D modular assembly).",
-    "mustFinishBeforeNext": false,
+    "nextState": "Drawing lines rise into keel and frames; exact model hull plates, decks, superstructures, funnel and masts settle in mechanically ordered stages.",
+    "mustFinishBeforeNext": true,
     "pronunciationHints": []
   },
   {
@@ -90,11 +90,11 @@
     "label": "Complete Ship & Open Shipyard",
     "speechTrigger": "Shipyard departure into open sea.",
     "animationId": "s02_shipyard_open",
-    "expectedDurationSec": 3.5,
+    "expectedDurationSec": 14,
     "pauseSec": 2,
     "soundEvent": "ocean_calm",
-    "nextState": "Full completed silhouette bathed in warm launch light.",
-    "mustFinishBeforeNext": false,
+    "nextState": "Drydock floods, lock leaves open, and the same completed Britannia moves into open water with a moving stern wake and following camera.",
+    "mustFinishBeforeNext": true,
     "pronunciationHints": []
   },
   {

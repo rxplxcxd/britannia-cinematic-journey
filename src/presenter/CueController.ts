@@ -74,7 +74,8 @@ export class CueController {
   }
 
   snapshot(): CueStateSnapshot {
-    const cue = this.cues[this.cueIndex]!;
+    const cue = this.cues[this.cueIndex];
+    if (!cue) throw new Error("Current cue is unavailable");
     const previousCue = this.cueIndex > 0 ? (this.cues[this.cueIndex - 1] ?? null) : null;
     const nextCue =
       this.cueIndex < this.cues.length - 1 ? (this.cues[this.cueIndex + 1] ?? null) : null;
@@ -93,7 +94,8 @@ export class CueController {
   next(): boolean {
     const now = this.nowFn();
     if (now - this.lastStepTimestamp < this.debounceMs) return false;
-    const current = this.cues[this.cueIndex]!;
+    const current = this.cues[this.cueIndex];
+    if (!current) return false;
     if (this.transitioning && current.mustFinishBeforeNext) return false;
     if (this.cueIndex >= this.cues.length - 1) return false;
 
@@ -133,7 +135,8 @@ export class CueController {
   }
 
   restartScene(): boolean {
-    const current = this.cues[this.cueIndex]!;
+    const current = this.cues[this.cueIndex];
+    if (!current) return false;
     const firstIdx = this.cues.findIndex((c) => c.sceneId === current.sceneId);
     if (firstIdx < 0) return false;
     this.lastStepTimestamp = this.nowFn();

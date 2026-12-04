@@ -11,6 +11,8 @@ uniform float uTime;
 uniform float uWaveHeight;
 uniform float uChoppiness;
 uniform float uSpeed;
+uniform float uDockMode;
+uniform float uFlood;
 
 varying vec3 vWorldPos;
 varying vec3 vNormal;
@@ -60,6 +62,9 @@ void main() {
 
   disp.y *= hScale;
   vec3 displacedWorld = worldInitial.xyz + disp;
+  if (uDockMode > 0.5 && abs(worldInitial.x) < 17.2 && worldInitial.z > -85.0 && worldInitial.z < 87.0) {
+    displacedWorld.y += mix(-5.1, 0.0, uFlood);
+  }
   vWorldPos = displacedWorld;
   vNormal = normalize(cross(binormal, tangent));
   vCrest = clamp((disp.y / max(0.35, hScale)) * 0.5 + 0.5, 0.0, 1.0);
@@ -83,6 +88,10 @@ uniform vec3 uSkyHorizon;
 uniform vec3 uKeyColor;
 uniform vec3 uKeyDir;
 uniform float uBloodMix;
+uniform vec3 uShipPosition;
+uniform float uWake;
+uniform float uDockMode;
+uniform float uFlood;
 
 varying vec3 vWorldPos;
 varying vec3 vNormal;
@@ -117,6 +126,7 @@ float fbm(vec2 p) {
 }
 
 void main() {
+  if (uDockMode > 0.5 && uFlood < 0.001 && abs(vWorldPos.x) < 17.2 && vWorldPos.z > -85.0 && vWorldPos.z < 87.0) discard;
   vec3 viewDir = normalize(cameraPosition - vWorldPos);
   float t = uTime * uSpeed * 0.45;
 
@@ -156,13 +166,18 @@ void main() {
   color += uKeyColor * min(spec, 2.2);
 
   // Subtle ship wake / hull-contact foam ring around Britannia footprint (LOA ~126m, beam ~17m)
-  vec2 wakeCoord = vec2(vWorldPos.x / 10.2, vWorldPos.z / 64.5);
+  vec2 relativeShip = vWorldPos.xz - uShipPosition.xz;
+  vec2 wakeCoord = vec2(relativeShip.x / 10.2, relativeShip.y / 64.5);
   float hullDist = length(wakeCoord);
   float hullFoam = smoothstep(1.24, 0.96, hullDist) * smoothstep(0.74, 0.96, hullDist) * (0.45 + 0.55 * nB);
 
   // Wave crest foam
   float crestFoam = smoothstep(0.72, 0.96, vCrest + (nB - 0.5) * 0.25) * 0.42;
   float foamMask = clamp(hullFoam * 0.58 + crestFoam, 0.0, 0.75);
+  float trail = -relativeShip.y - 61.0;
+  float trailWidth = 2.5 + max(0.0, trail) * 0.12;
+  float sternWake = exp(-pow(relativeShip.x / trailWidth, 2.0)) * exp(-max(0.0, trail) / 85.0) * smoothstep(0.0, 7.0, trail) * (0.3 + nB * 0.7);
+  foamMask = clamp(foamMask + sternWake * uWake * 0.6, 0.0, 0.85);
   color = mix(color, uFoamColor, foamMask);
 
   gl_FragColor = vec4(color, 1.0);
@@ -201,6 +216,10 @@ export class OceanSystem implements AtmosphereTargets {
             value: new THREE.Vector3(...initialPreset.keyLightPosition).normalize(),
           },
           uBloodMix: { value: initialPreset.oceanBloodMix },
+          uShipPosition: { value: new THREE.Vector3() },
+          uWake: { value: 0 },
+          uDockMode: { value: 0 },
+          uFlood: { value: 0 },
         },
       ]),
     });
@@ -251,6 +270,19 @@ export class OceanSystem implements AtmosphereTargets {
   update(elapsedSec: number): void {
     const uTime = this.material.uniforms["uTime"];
     if (uTime) uTime.value = elapsedSec;
+  }
+
+  setShipMotion(position: THREE.Vector3, wake: number): void {
+    const ship = this.material.uniforms["uShipPosition"];
+    const wakeUniform = this.material.uniforms["uWake"];
+    if (ship) (ship.value as THREE.Vector3).copy(position);
+    if (wakeUniform) wakeUniform.value = wake;
+  }
+
+  setDock(active: boolean, flood = 0): void {
+    const dock = this.material.uniforms["uDockMode"], water = this.material.uniforms["uFlood"];
+    if (dock) dock.value = active ? 1 : 0;
+    if (water) water.value = flood;
   }
 
   getBloodMix(): number {

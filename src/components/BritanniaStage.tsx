@@ -10,6 +10,8 @@ import type { CueStateSnapshot, PerformanceSnapshot, QualityTier, SceneId } from
 import { CueController } from "../presenter/CueController";
 import { attachPresentationInputs } from "../presenter/InputHandler";
 import { PresenterGuide } from "../presenter/PresenterGuide";
+import { Button } from "./ui/button";
+import { Pause, Play } from "lucide-react";
 
 class CanvasErrorBoundary extends Component<
   { children: ReactNode },
@@ -99,7 +101,7 @@ function BritanniaWorldHost({
     const mgr = managerRef.current;
     if (!mgr) return;
     mgr.step(delta);
-    if (!readyMarkedRef.current && mgr.shared.shipRoot.children.length > 0) {
+    if (!readyMarkedRef.current && mgr.assetsReady && mgr.shared.shipRoot.children.length > 0) {
       readyMarkedRef.current = true;
       onReady();
     }
@@ -162,6 +164,7 @@ export function BritanniaStage() {
   const [showDebug, setShowDebug] = useState(false);
   const [showIntroHint, setShowIntroHint] = useState(true);
   const [muted, setMuted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [overlay, setOverlay] = useState<StageOverlayState>({
     showTitleOverlay: false,
     showFinalSentence: false,
@@ -219,6 +222,13 @@ export function BritanniaStage() {
         setShowDebug(false);
       },
       onInteraction: () => setShowIntroHint(false),
+      onTogglePause: () => {
+        const mgr = managerRef.current;
+        if (!mgr) return;
+        const next = !mgr.timeline.isPaused();
+        mgr.setPaused(next);
+        setPaused(next);
+      },
     });
   }, [cueController, audio]);
 
@@ -246,18 +256,20 @@ export function BritanniaStage() {
       goToCue: (id: string, instant = true) => {
         const ok = cueController.goToCue(id);
         if (ok && instant && managerRef.current) {
-          managerRef.current.applyCue(cueController.snapshot(), true);
+          managerRef.current.timeline.completeImmediately();
         }
         return ok;
       },
       goToScene: (id: SceneId, instant = true) => {
         const ok = cueController.goToScene(id);
         if (ok && instant && managerRef.current) {
-          managerRef.current.applyCue(cueController.snapshot(), true);
+          managerRef.current.timeline.completeImmediately();
         }
         return ok;
       },
       completeTransition: () => managerRef.current?.timeline.completeImmediately(),
+      seekTransition: (progress: number) => managerRef.current?.timeline.seek(progress),
+      pause: (value = true) => {managerRef.current?.setPaused(value);setPaused(value);},
       setQuality: (tier: QualityTier) => setQuality(tier),
       sim: (seconds: number) => {
         const mgr = managerRef.current;
@@ -289,7 +301,7 @@ export function BritanniaStage() {
         <Canvas
           shadows={qualityCfg.shadows}
           dpr={qualityCfg.dpr}
-          camera={{ fov: 44, near: 0.4, far: 1400, position: [-108, 18, 148] }}
+          camera={{ fov: 44, near: 0.025, far: 1400, position: [108, 25, 158] }}
           gl={{
             antialias: qualityCfg.antialias,
             powerPreference: "high-performance",
@@ -307,6 +319,15 @@ export function BritanniaStage() {
           />
         </Canvas>
       </CanvasErrorBoundary>
+      {!overlay.showFinalSentence && (
+        <div data-ui-panel="true" className="fixed right-4 top-4 z-30">
+          <Button variant="ghost" size="icon" title={paused ? "Resume" : "Pause"} aria-label={paused ? "Resume" : "Pause"} onClick={() => {
+            const next = !paused; managerRef.current?.setPaused(next); setPaused(next);
+          }}>
+            {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+          </Button>
+        </div>
+      )}
 
       {/* Subtle cinematic vignette framing — never blocks clicks */}
       <div
