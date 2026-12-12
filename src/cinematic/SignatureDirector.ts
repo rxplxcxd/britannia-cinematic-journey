@@ -41,7 +41,7 @@ export class SignatureDirector {
       ctx.fillStyle = surfaceCss("ink"); ctx.textAlign = "center";
       ctx.font = "32px Georgia"; ctx.fillText("HMY ROYAL YACHT", 800, 70);
       ctx.font = "150px Georgia"; ctx.fillText("BRITANNIA", 800, 230);
-      ctx.font = "italic 42px Georgia"; ctx.fillText("A Cinematic Journey", 800, 320);
+      ctx.font = "42px Georgia"; ctx.fillText("1954–1997 · 125.7 m", 800, 320);
     }
     this.titleTexture = new THREE.CanvasTexture(canvas); this.titleTexture.colorSpace = THREE.SRGBColorSpace;
     this.titleMaterial = new THREE.SpriteMaterial({map:this.titleTexture, transparent:true, opacity:0, depthWrite:false, fog:false});

@@ -94,6 +94,7 @@
   --cinema-shadow: oklch(0.19 0.015 212);
   --cinema-water: oklch(0.38 0.055 213);
   --cinema-foam: oklch(0.9 0.018 215);
+  --cinema-route: oklch(0.62 0.21 25);
   --radius: 0.625rem;
   --navy-deep: oklch(0.145 0.032 252);
   --navy-midnight: oklch(0.205 0.044 250);

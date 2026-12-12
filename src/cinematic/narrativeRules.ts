@@ -14,6 +14,22 @@ export const DOCUMENTED_LINKS=[
   {from:"aden",to:"djibouti",label:"Evacuation · January 1986"},
   {from:"portsmouth",to:"leith",label:"Final relocation under tow · 1998"},
 ] as const;
+export const ADEN_COAST={depth:2.2,y:-1.4,z:-650,scale:.72} as const;
+export function animatedFactValue(value:number,progress:number){return Math.round(value*(1-Math.pow(1-clamp01(progress),3)));}
+export function threadReveal(cue:string,p:number,index:number){
+  const routeProgress=cue==="S04-02"?phase(p,.06,.9):cue==="S04-03"||cue.startsWith("S05")?1:0;
+  return phase(routeProgress,index*.18,.82+index*.18);
+}
+export function factCaption(cue:string,p:number){
+  if(cue==="S05-01")return {title:"ADEN · JANUARY 1986",subtitle:""};
+  if(cue==="S05-02")return {
+    title:`${animatedFactValue(HISTORICAL_FACTS.adenFirst,phase(p,.12,.68))} EVACUATED · 17 JAN 1986`,
+    subtitle:`${animatedFactValue(HISTORICAL_FACTS.adenSecond,phase(p,.42,.9))} EVACUATED · 19 JAN 1986`,
+  };
+  if(cue==="S07-01")return {title:"LEITH · 5 MAY 1998",subtitle:""};
+  if(cue==="S07-02")return {title:"OPENED TO VISITORS · 19 OCT 1998",subtitle:""};
+  return {title:"",subtitle:""};
+}
 export function projectMap(lon:number,lat:number,width=3.2):[number,number]{return [lon/360*width,-lat/360*width];}
 export function legacyDistance(cue:string,p:number){return cue==="S08-01"?260*phase(p,.1,1):cue==="S08-02"?260+150*phase(p,0,1):0;}
 export function chapterState(cue:string,p:number){

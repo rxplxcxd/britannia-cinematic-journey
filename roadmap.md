@@ -2,6 +2,13 @@
 
 Approved workflow: `docs/PRODUCTION_PLAN.md`. Complete acceptance register: `docs/CINEMATIC_REQUIREMENTS.md`.
 
+## Current request — concise timing, Aden fix, animated facts and Pages (12 December 2026)
+- [ ] Keep slow exterior beauty shots but shorten connective camera moves and the overall automatic animation time.
+- [ ] Replace the intersecting Aden land wall with a low, distant coastal silhouette; inspect the blood-red scene again.
+- [ ] Draw documented map links as animated red detective-style threads with visible endpoints.
+- [ ] Keep audience-facing text limited to names, dates, numbers, concise facts, controls and required credits; animate facts and number reveals.
+- [ ] Add and verify a static GitHub Pages build/deployment workflow; actual live URL depends on repository Pages access/activation.
+
 ## Current request — cinematic polish after visual feedback (4 December 02:30 UTC)
 - [x] Keep the physical world chart attached to its v3 table across all map cues; camera films the chart instead of lifting it through the roof.
 - [x] Reduce racing camera speed; use distance-aware timing and evenly traversed paths with quiet arrival holds.

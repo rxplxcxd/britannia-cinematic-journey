@@ -4,7 +4,7 @@ import type {Topology,GeometryCollection} from "topojson-specification";
 import worldData from "world-atlas/land-110m.json";
 import coastData from "world-atlas/land-50m.json";
 import {mergeGeometries} from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import {clipGeographicRing,projectMap} from "./narrativeRules";
+import {ADEN_COAST,clipGeographicRing,projectMap} from "./narrativeRules";
 
 function rings(data:unknown):number[][][]{
   const topology=data as Topology<{land:GeometryCollection}>;
@@ -24,7 +24,7 @@ export function atlasLandGeometry(coast=false):THREE.BufferGeometry{
     if(ring.length<3)continue;
     const points=ring.map(p=>coast?new THREE.Vector2(((p[0]??45.04)-45.04)*400,((p[1]??12.76)-12.76)*400):new THREE.Vector2(...projectMap(p[0]??0,-(p[1]??0))));
     const shape=new THREE.Shape(points);
-    const geo=new THREE.ExtrudeGeometry(shape,{depth:coast?16:.014,bevelEnabled:false,steps:1});
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:coast?ADEN_COAST.depth:.014,bevelEnabled:false,steps:1});
     geo.rotateX(-Math.PI/2);geometries.push(geo);
   }
   const merged=mergeGeometries(geometries);geometries.forEach(g=>g.dispose());

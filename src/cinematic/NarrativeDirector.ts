@@ -3,21 +3,23 @@ import type {CameraPose} from "../core/types";
 import type {SharedObjects} from "../core/SharedObjects";
 import {CartographicWorld} from "./CartographicWorld";
 import {atlasLandGeometry} from "./atlasGeometry";
-import {chapterState,legacyDistance,projectMap} from "./narrativeRules";
+import {ADEN_COAST,chapterState,factCaption,legacyDistance,projectMap} from "./narrativeRules";
 import {phase,smooth} from "./signatureRules";
 import {grainTexture,surfaceColor,surfaceCss} from "./palette";
 import photo1958 from "../assets/britannia_1958.jpg.asset.json";
 import {chartPlacement} from "./cameraTravelRules";
+import {publicAsset} from "../lib/public-asset";
 
 /** S03–08 actors coexist in the same scene, sampled by SceneManager's paused GSAP clock. */
 export class NarrativeDirector {
-  readonly map=new CartographicWorld(photo1958.url);
+  readonly map=new CartographicWorld(publicAsset(photo1958.url));
   readonly coast=new THREE.Group();
   readonly harbor=new THREE.Group();
   readonly rescue=new THREE.Group();
   private caption:THREE.Sprite;
   private captionTexture:THREE.CanvasTexture;
   private captionCanvas:HTMLCanvasElement;
+  private captionMaterial:THREE.SpriteMaterial;
   private captionKey="";
   private geometries:THREE.BufferGeometry[]=[];
   private materials:THREE.Material[]=[];
@@ -40,12 +42,14 @@ export class NarrativeDirector {
   private entryScale=1;
   private entryHeight=0;
   private state=chapterState("S01-00",1);
-  constructor(private scene:THREE.Scene,private shared:SharedObjects){
+  constructor(private scene:THREE.Scene,private shared:SharedObjects,private camera:THREE.PerspectiveCamera){
     scene.add(this.map.group,this.coast,this.harbor,this.rescue,this.lightning);
     this.coast.name="NATURAL_EARTH_ADEN_COAST_RECONSTRUCTION";this.harbor.name="STYLISED_LEITH_QUAYS";this.rescue.name="REPRESENTATIVE_EVACUATION_RECONSTRUCTION";
     const terrain=grainTexture("concrete","concrete");terrain.repeat.set(40,40);this.textures.push(terrain);
     const terrainMat=new THREE.MeshStandardMaterial({color:surfaceColor("concrete"),map:terrain,roughness:.97});this.materials.push(terrainMat);
-    const land=new THREE.Mesh(this.own(atlasLandGeometry(true)),terrainMat);land.receiveShadow=true;this.coast.add(land);
+    const land=new THREE.Mesh(this.own(atlasLandGeometry(true)),terrainMat);land.receiveShadow=true;
+    // A low, distant coastline: the former 16-m extrusion became an intersecting wall.
+    land.position.set(0,ADEN_COAST.y,ADEN_COAST.z);land.scale.set(ADEN_COAST.scale,1,ADEN_COAST.scale);this.coast.add(land);
     const quayMat=new THREE.MeshStandardMaterial({color:surfaceColor("concrete"),map:terrain,roughness:.88});this.materials.push(quayMat);
     const wood=grainTexture("timber","timber");wood.repeat.set(4,12);this.textures.push(wood);
     const walkwayMat=new THREE.MeshStandardMaterial({color:surfaceColor("timber"),map:wood,roughness:.65});this.materials.push(walkwayMat);
@@ -60,8 +64,8 @@ export class NarrativeDirector {
     this.people=new THREE.InstancedMesh(this.own(new THREE.CapsuleGeometry(.2,.75,2,6)),personMat,24);this.rescue.add(this.people);
     this.captionCanvas=document.createElement("canvas");this.captionCanvas.width=1800;this.captionCanvas.height=280;
     this.captionTexture=new THREE.CanvasTexture(this.captionCanvas);this.captionTexture.colorSpace=THREE.SRGBColorSpace;this.textures.push(this.captionTexture);
-    const captionMat=new THREE.SpriteMaterial({map:this.captionTexture,transparent:true,depthWrite:false,fog:false});this.materials.push(captionMat);
-    this.caption=new THREE.Sprite(captionMat);scene.add(this.caption);
+    this.captionMaterial=new THREE.SpriteMaterial({map:this.captionTexture,transparent:true,depthTest:false,depthWrite:false,fog:false});this.materials.push(this.captionMaterial);
+    this.caption=new THREE.Sprite(this.captionMaterial);this.caption.renderOrder=800;scene.add(this.caption);
     const rainPoints:THREE.Vector3[]=[];
     for(let i=0;i<180;i++){const x=Math.sin(i*7.12)*95,y=(i*17.7)%65,z=Math.cos(i*2.71)*110;rainPoints.push(new THREE.Vector3(x,y,z),new THREE.Vector3(x-.12,y-1.7,z));}
     const rainMat=new THREE.LineBasicMaterial({color:surfaceColor("foam"),transparent:true,opacity:.14,depthWrite:false});this.materials.push(rainMat);
@@ -140,22 +144,21 @@ export class NarrativeDirector {
     return null;
   }
   private updateCaption(){
-    let title="",subtitle="",foot="";
-    if(this.cue==="S05-01"){title="ADEN · JANUARY 1986";subtitle="Beyond royal ceremony";foot="Geographic reconstruction · storm and red water are visual metaphors";}
-    if(this.cue==="S05-02"){title="450 evacuated · 17 January";subtitle="209 more · 19 January";foot="Selected lifts, not the final total · Hansard, 21 January 1986";}
-    if(this.cue==="S07-01"){title="LEITH · EDINBURGH";subtitle="A new home · 5 May 1998";foot="Stylised harbor reconstruction";}
-    if(this.cue==="S07-02"){title="A PALACE OPEN TO EVERYONE";subtitle="Opened to visitors · 19 October 1998";foot="Royal Yacht Britannia Trust";}
-    const key=title+subtitle;
-    if(key!==this.captionKey){this.captionKey=key;const ctx=this.captionCanvas.getContext("2d");if(ctx){ctx.clearRect(0,0,1800,280);ctx.textAlign="center";ctx.shadowColor=surfaceCss("shadow");ctx.shadowBlur=12;ctx.fillStyle=surfaceCss("lamp");ctx.font="58px Georgia";ctx.fillText(title,900,75);ctx.font="42px Georgia";ctx.fillText(subtitle,900,142);ctx.font="26px Georgia";ctx.fillText(foot,900,208);this.captionTexture.needsUpdate=true;}}
-    this.caption.visible=!!title&&this.progress>.25;
-    this.caption.scale.set(88,13.7,1);this.caption.position.set(0,this.cue.startsWith("S07")?49:36,this.originZ+15);
+    const {title,subtitle}=factCaption(this.cue,this.progress),key=title+subtitle;
+    if(key!==this.captionKey){this.captionKey=key;const ctx=this.captionCanvas.getContext("2d");if(ctx){ctx.clearRect(0,0,1800,280);ctx.textAlign="center";ctx.shadowColor=surfaceCss("shadow");ctx.shadowBlur=12;ctx.fillStyle=surfaceCss("lamp");
+      ctx.font="64px Georgia";ctx.fillText(title,900,92);ctx.font="46px Georgia";ctx.fillText(subtitle,900,174);this.captionTexture.needsUpdate=true;}}
+    const reveal=phase(this.progress,.06,.28);this.caption.visible=!!title&&reveal>.001;this.captionMaterial.opacity=reveal;
+    const distance=2,visibleHeight=2*Math.tan(THREE.MathUtils.degToRad(this.camera.fov)/2)*distance,visibleWidth=visibleHeight*this.camera.aspect;
+    const width=Math.min(visibleWidth*.84,64),lift=(1-reveal)*visibleHeight*.025;
+    this.caption.position.set(0,visibleHeight*.35-lift,-distance).applyMatrix4(this.camera.matrixWorld);this.caption.scale.set(width,width*280/1800,1);
   }
   update(time:number){
     this.rain.position.y=-(time*18)%36;
     const flash=this.cue.startsWith("S05")?Math.max(0,Math.sin(time*1.17)-.995)*650:0;
     this.lightning.position.set(-90,55,this.originZ-100);this.lightning.intensity=flash;
     this.boatGroups.forEach((boat,i)=>{boat.position.y=1+Math.sin(time*.65+i)*.22;boat.rotation.z=Math.sin(time*.45+i)*.045;});
+    this.updateCaption();
   }
-  getState(){return {cueId:this.cue,progress:this.progress,actors:{...this.displayed},map:this.map.getState(),mapScale:this.mapScale,mapHeight:this.mapHeight,mapPosition:this.map.group.position.toArray(),mapPhysicalScale:this.map.group.scale.x,chartOrigin:this.chartOrigin.toArray(),coastSource:"Natural Earth 1:50m · stylised elevation",rescueBoats:this.boatGroups.length,representativePeople:24,archive1997Ready:false,finalDistance:this.shared.shipRoot.position.z-this.departureBase};}
+  getState(){return {cueId:this.cue,progress:this.progress,actors:{...this.displayed},map:this.map.getState(),mapScale:this.mapScale,mapHeight:this.mapHeight,mapPosition:this.map.group.position.toArray(),mapPhysicalScale:this.map.group.scale.x,chartOrigin:this.chartOrigin.toArray(),coastSource:"Natural Earth 1:50m · low distant silhouette",coastTransform:ADEN_COAST,rescueBoats:this.boatGroups.length,representativePeople:24,archive1997Ready:false,finalDistance:this.shared.shipRoot.position.z-this.departureBase};}
   dispose(){this.map.dispose();for(const obj of [this.coast,this.harbor,this.rescue,this.rain,this.caption,this.lightning])obj.removeFromParent();this.geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());}
 }

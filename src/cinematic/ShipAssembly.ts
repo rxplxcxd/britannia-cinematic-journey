@@ -250,7 +250,7 @@ export class ShipAssembly {
       }
       ctx.stroke(); ctx.fillStyle = surfaceCss("ink"); ctx.globalAlpha = 1;
       ctx.font = "32px Georgia"; ctx.fillText("ROYAL YACHT BRITANNIA", 65, 74);
-      ctx.font = "16px monospace"; ctx.fillText("GENERAL ARRANGEMENT · MODEL-DERIVED RECONSTRUCTION", 65, 108);
+      ctx.font = "18px monospace"; ctx.fillText("1952–1954 · CLYDEBANK", 65, 108);
       ctx.fillText("BOW", 730, 192);ctx.fillText("STERN", 730, 1920);
       ctx.font = "22px monospace";ctx.fillText("125.7 m · LOA", 730, 2000);
       ctx.beginPath();ctx.moveTo(815,124);ctx.lineTo(815,1924);ctx.moveTo(800,124);ctx.lineTo(830,124);ctx.moveTo(800,1924);ctx.lineTo(830,1924);ctx.stroke();

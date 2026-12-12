@@ -88,7 +88,7 @@ export class Shipyard {
     if (context) {
       context.fillStyle = surfaceCss("shadow"); context.fillRect(0, 0, 1024, 256);
       context.fillStyle = surfaceCss("lamp");context.font = "54px Georgia";context.textAlign = "center";context.fillText("CLYDEBANK",512,110);
-      context.font = "23px monospace";context.fillText("THE BIRTH OF BRITANNIA",512,165);
+      context.font = "28px monospace";context.fillText("1952–1954",512,165);
     }
     const signTexture = new THREE.CanvasTexture(labelCanvas); signTexture.colorSpace = THREE.SRGBColorSpace;this.textures.push(signTexture);
     const signMat = new THREE.MeshStandardMaterial({map:signTexture,roughness:0.8}); this.materials.push(signMat);

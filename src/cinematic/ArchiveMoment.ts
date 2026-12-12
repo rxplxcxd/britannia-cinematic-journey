@@ -3,6 +3,7 @@ import original from "../assets/britannia_1997_original.jpeg.asset.json";
 import {phase} from "./signatureRules";
 import {surfaceCss,surfaceColor} from "./palette";
 import type {SharedObjects} from "../core/SharedObjects";
+import {publicAsset} from "../lib/public-asset";
 
 /** Deliberate archival destination: original pixels, no recoloring, image warp or invented photo. */
 export class ArchiveMoment {

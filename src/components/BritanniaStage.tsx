@@ -353,7 +353,7 @@ export function BritanniaStage() {
             Britannia
           </h1>
           <p className="mt-4 font-display text-lg italic tracking-[0.22em] text-foreground/80 md:text-2xl">
-            A Cinematic Journey
+            1954–1997 · 125.7 m
           </p>
         </div>
       )}

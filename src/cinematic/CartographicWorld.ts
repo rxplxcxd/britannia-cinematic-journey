@@ -1,16 +1,16 @@
 import * as THREE from "three";
 import {atlasLandGeometry} from "./atlasGeometry";
-import {DOCUMENTED_LINKS,DOCUMENTED_PORTS,HISTORICAL_FACTS,projectMap} from "./narrativeRules";
+import {animatedFactValue,DOCUMENTED_LINKS,DOCUMENTED_PORTS,HISTORICAL_FACTS,projectMap,threadReveal} from "./narrativeRules";
 import {grainTexture,surfaceColor,surfaceCss} from "./palette";
 import {phase} from "./signatureRules";
 
-/** Geographic ink, routes and statistics remain on the v3 chart table. */
+/** Geographic ink, physical red threads and animated statistics remain on the v3 chart table. */
 export class CartographicWorld {
   readonly group=new THREE.Group();
   private geometries:THREE.BufferGeometry[]=[];
   private materials:THREE.Material[]=[];
   private textures:THREE.Texture[]=[];
-  private routes:THREE.Line[]=[];
+  private routes:THREE.Mesh[]=[];
   private markers:THREE.Mesh[]=[];
   private labels:THREE.Mesh[]=[];
   private stats:THREE.Mesh;
@@ -34,8 +34,8 @@ export class CartographicWorld {
     for(let lat=-90;lat<=90;lat+=30){const z=projectMap(0,lat)[1];gridPoints.push(new THREE.Vector3(-1.6,.004,z),new THREE.Vector3(1.6,.004,z));}
     const gridMat=new THREE.LineBasicMaterial({color:surfaceColor("ink"),transparent:true,opacity:.18});this.materials.push(gridMat);
     this.group.add(new THREE.LineSegments(this.own(new THREE.BufferGeometry().setFromPoints(gridPoints)),gridMat));
-    const markerGeo=this.own(new THREE.CylinderGeometry(.015,.015,.02,12));
-    const markerMat=new THREE.MeshBasicMaterial({color:surfaceColor("brass")});this.materials.push(markerMat);
+    const markerGeo=this.own(new THREE.CylinderGeometry(.015,.015,.035,12));
+    const markerMat=new THREE.MeshBasicMaterial({color:surfaceColor("route"),toneMapped:false});this.materials.push(markerMat);
     for(const port of DOCUMENTED_PORTS){
       const [x,z]=projectMap(port.lon,port.lat);
       const marker=new THREE.Mesh(markerGeo,markerMat);marker.position.set(x,.035,z);this.markers.push(marker);this.group.add(marker);
@@ -44,11 +44,12 @@ export class CartographicWorld {
     for(const link of DOCUMENTED_LINKS){
       const a=DOCUMENTED_PORTS.find(port=>port.id===link.from),b=DOCUMENTED_PORTS.find(port=>port.id===link.to);if(!a||!b)continue;
       const [ax,az]=projectMap(a.lon,a.lat),[bx,bz]=projectMap(b.lon,b.lat);
-      const curve=new THREE.CubicBezierCurve3(new THREE.Vector3(ax,.035,az),new THREE.Vector3(ax,.12,az),new THREE.Vector3(bx,.12,bz),new THREE.Vector3(bx,.035,bz));
-      const lineMat=new THREE.LineBasicMaterial({color:surfaceColor("brass")});this.materials.push(lineMat);
-      const line=new THREE.Line(this.own(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80))),lineMat);this.routes.push(line);this.group.add(line);
+      const curve=new THREE.CubicBezierCurve3(new THREE.Vector3(ax,.04,az),new THREE.Vector3(ax,.16,az),new THREE.Vector3(bx,.16,bz),new THREE.Vector3(bx,.04,bz));
+      const lineMat=new THREE.MeshBasicMaterial({color:surfaceColor("route"),toneMapped:false});this.materials.push(lineMat);
+      // A real low-poly cord, not a barely visible one-pixel line.
+      const line=new THREE.Mesh(this.own(new THREE.TubeGeometry(curve,80,.009,5,false)),lineMat);this.routes.push(line);this.group.add(line);
     }
-    this.caption=this.label("Selected documented journeys · not a complete itinerary");this.caption.position.set(0,.025,.72);this.caption.scale.set(2.3,.065,1);this.group.add(this.caption);
+    this.caption=this.label("2 DOCUMENTED LINKS");this.caption.position.set(0,.025,.72);this.caption.scale.set(1.35,.065,1);this.group.add(this.caption);
     this.statsCanvas=document.createElement("canvas");this.statsCanvas.width=1400;this.statsCanvas.height=220;
     this.statsTexture=new THREE.CanvasTexture(this.statsCanvas);this.statsTexture.colorSpace=THREE.SRGBColorSpace;this.textures.push(this.statsTexture);
     this.statsMaterial=new THREE.MeshBasicMaterial({map:this.statsTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});this.materials.push(this.statsMaterial);
@@ -66,19 +67,27 @@ export class CartographicWorld {
     const label=new THREE.Mesh(this.own(new THREE.PlaneGeometry(1,1)),material);label.rotation.x=-Math.PI/2;return label;
   }
   sample(cue:string,p:number){
-    const routeProgress=cue==="S04-02"?phase(p,.08,.95):cue==="S04-03"||cue.startsWith("S05")?1:0;
-    this.routes.forEach((line,i)=>line.geometry.setDrawRange(0,Math.floor(81*phase(routeProgress,i*.25,.7+i*.3))));
+    this.routes.forEach((line,i)=>{
+      const reveal=threadReveal(cue,p,i),count=line.geometry.index?.count??line.geometry.attributes.position?.count??0;
+      line.visible=reveal>.001;line.geometry.setDrawRange(0,Math.floor(count*reveal/6)*6);
+    });
     this.markers.forEach((marker,i)=>{const v=phase(cue==="S04-01"?p:1,.35+i*.055,.58+i*.055);marker.scale.setScalar(v);});
-    this.labels.forEach((label,i)=>{label.visible=cue!=="S04-01"&&i%2===0;});
-    this.caption.visible=cue==="S04-02";
+    this.labels.forEach((label,i)=>{
+      const reveal=cue==="S04-01"?0:cue==="S04-02"?phase(p,.12+i*.045,.38+i*.045):1;
+      label.visible=reveal>.001;label.position.y=.03+.045*(1-reveal);
+      (label.material as THREE.MeshBasicMaterial).opacity=reveal;
+    });
+    this.caption.visible=cue==="S04-02"&&p>.08;
+    (this.caption.material as THREE.MeshBasicMaterial).opacity=phase(p,.08,.3);
     const progress=cue==="S04-03"?phase(p,.12,.85):0;
-    this.stats.visible=progress>0;const step=Math.floor(progress*100);
+    this.stats.visible=progress>0;this.statsMaterial.opacity=phase(progress,0,.2);this.stats.position.y=.08+.05*(1-phase(progress,0,.3));
+    const step=Math.floor(progress*100);
     if(step!==this.statsStep){this.statsStep=step;const ctx=this.statsCanvas.getContext("2d");if(ctx){ctx.clearRect(0,0,1400,220);ctx.fillStyle=surfaceCss("lamp");ctx.fillRect(0,0,1400,220);ctx.fillStyle=surfaceCss("shadow");ctx.textAlign="center";
-      ctx.font="68px Georgia";ctx.fillText(`${Math.round(HISTORICAL_FACTS.officialVisits*progress)} official visits`,700,78);
-      ctx.font="36px Georgia";ctx.fillText(`${Math.round(HISTORICAL_FACTS.nauticalMiles*progress).toLocaleString("en-GB")} nautical miles  ·  ${Math.round(HISTORICAL_FACTS.countries*progress)} countries`,700,140);
-      ctx.font="23px Georgia";ctx.fillText("Over 600 ports · Selected links, not a full itinerary · National Historic Ships",700,196);this.statsTexture.needsUpdate=true;}}
+      ctx.font="68px Georgia";ctx.fillText(`${animatedFactValue(HISTORICAL_FACTS.officialVisits,progress)} OFFICIAL VISITS`,700,78);
+      ctx.font="36px Georgia";ctx.fillText(`${animatedFactValue(HISTORICAL_FACTS.nauticalMiles,progress).toLocaleString("en-GB")} NAUTICAL MILES  ·  ${animatedFactValue(HISTORICAL_FACTS.countries,progress)} COUNTRIES`,700,140);
+      ctx.font="30px Georgia";ctx.fillText(`${animatedFactValue(HISTORICAL_FACTS.portsMinimum,progress)}+ PORTS`,700,196);this.statsTexture.needsUpdate=true;}}
     this.photo.visible=this.photoReady&&cue==="S04-03";this.photoMaterial.opacity=phase(p,.3,.75);
   }
-  getState(){return {geographicSource:"Natural Earth · public domain",documentedLinks:this.routes.length,routeVertices:this.routes.map(r=>r.geometry.drawRange.count),photo1958Ready:this.photoReady};}
+  getState(){return {geographicSource:"Natural Earth · public domain",documentedLinks:this.routes.length,routeDrawCounts:this.routes.map(r=>r.geometry.drawRange.count),threadStyle:"red-cord",photo1958Ready:this.photoReady};}
   dispose(){this.group.removeFromParent();this.geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());}
 }

@@ -21,6 +21,7 @@ import {NarrativeDirector} from "../cinematic/NarrativeDirector";
 import {ArchiveMoment} from "../cinematic/ArchiveMoment";
 import {StructuralPassage} from "../cinematic/StructuralPassage";
 import {travelProgress,minimumCueDuration} from "../cinematic/cameraTravelRules";
+import {publicAsset} from "../lib/public-asset";
 import type {CameraRoute} from "./CameraRoute";
 
 export interface StageOverlayState {

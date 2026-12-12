@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export type SurfaceRole = "steel" | "concrete" | "brick" | "timber" | "paper" | "ink" | "lamp" | "brass" | "sky" | "shadow" | "water" | "foam";
+export type SurfaceRole = "steel" | "concrete" | "brick" | "timber" | "paper" | "ink" | "lamp" | "brass" | "sky" | "shadow" | "water" | "foam" | "route";
 export function surfaceCss(role: SurfaceRole): string {
   return getComputedStyle(document.documentElement).getPropertyValue(`--cinema-${role}`).trim();
 }
