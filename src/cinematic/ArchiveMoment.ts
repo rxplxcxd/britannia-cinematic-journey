@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import original from "../assets/britannia_1997_original.jpeg.asset.json";
 import {phase} from "./signatureRules";
 import {surfaceCss,surfaceColor} from "./palette";
 import type {SharedObjects} from "../core/SharedObjects";
@@ -31,7 +30,7 @@ export class ArchiveMoment {
     this.creditMaterial=new THREE.SpriteMaterial({map:creditTexture,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});
     this.credit=new THREE.Sprite(this.creditMaterial);this.credit.renderOrder=901;
     this.group.add(this.picture,this.credit);scene.add(this.group,this.escorts);this.group.visible=this.escorts.visible=false;
-    new THREE.TextureLoader().load(original.url,texture=>{
+    new THREE.TextureLoader().load(publicAsset("/images/britannia_1997_original.jpeg"),texture=>{
       if(this.disposed){texture.dispose();return;}texture.colorSpace=THREE.SRGBColorSpace;this.textures.push(texture);this.material.map=texture;this.material.needsUpdate=true;this.ready=true;
     });
   }

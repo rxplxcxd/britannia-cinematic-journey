@@ -24,15 +24,19 @@ export class AssetLoader {
 
   constructor() {
     this.dracoLoader = new DRACOLoader();
-    this.dracoLoader.setDecoderPath("/draco/");
+    this.dracoLoader.setDecoderPath(publicAsset("/draco/"));
     this.gltfLoader = new GLTFLoader();
     this.gltfLoader.setDRACOLoader(this.dracoLoader);
   }
 
   async loadManifest(): Promise<ModelManifest | null> {
     if (!this.manifestPromise) {
-      this.manifestPromise = fetch("/models/manifest.json")
+      this.manifestPromise = fetch(publicAsset("/models/manifest.json"))
         .then((res) => (res.ok ? (res.json() as Promise<ModelManifest>) : null))
+        .then((m) => {
+          if (m) for (const key of Object.keys(m.models) as (keyof ModelManifest["models"])[]) { const v = m.models[key]; if (typeof v === "string") m.models[key] = publicAsset(v); }
+          return m;
+        })
         .catch(() => null);
     }
     return this.manifestPromise;

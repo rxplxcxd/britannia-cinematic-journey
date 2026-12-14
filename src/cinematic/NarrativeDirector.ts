@@ -6,13 +6,12 @@ import {atlasLandGeometry} from "./atlasGeometry";
 import {ADEN_COAST,chapterState,factCaption,legacyDistance,projectMap} from "./narrativeRules";
 import {phase,smooth} from "./signatureRules";
 import {grainTexture,surfaceColor,surfaceCss} from "./palette";
-import photo1958 from "../assets/britannia_1958.jpg.asset.json";
 import {chartPlacement} from "./cameraTravelRules";
 import {publicAsset} from "../lib/public-asset";
 
 /** S03–08 actors coexist in the same scene, sampled by SceneManager's paused GSAP clock. */
 export class NarrativeDirector {
-  readonly map=new CartographicWorld(publicAsset(photo1958.url));
+  readonly map=new CartographicWorld(publicAsset("/images/britannia_1958.jpg"));
   readonly coast=new THREE.Group();
   readonly harbor=new THREE.Group();
   readonly rescue=new THREE.Group();

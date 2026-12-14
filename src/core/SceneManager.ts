@@ -21,7 +21,6 @@ import {NarrativeDirector} from "../cinematic/NarrativeDirector";
 import {ArchiveMoment} from "../cinematic/ArchiveMoment";
 import {StructuralPassage} from "../cinematic/StructuralPassage";
 import {travelProgress,minimumCueDuration} from "../cinematic/cameraTravelRules";
-import {publicAsset} from "../lib/public-asset";
 import type {CameraRoute} from "./CameraRoute";
 
 export interface StageOverlayState {
@@ -124,7 +123,7 @@ export class SceneManager {
     // Synchronously mount placeholder so frame 0 has full ship geometry + anchors immediately
     const syncResult = this.shipLoader.mountPlaceholderSync();
     this.signature = new SignatureDirector(this.scene, params.camera, this.shared, this.cameraController, this.ocean, this.sky, this.audio);
-    this.narrative = new NarrativeDirector(this.scene,this.shared);
+    this.narrative = new NarrativeDirector(this.scene,this.shared,params.camera);
     this.archive = new ArchiveMoment(this.scene,params.camera,this.shared);
     this.overlayState = {
       ...this.overlayState,
