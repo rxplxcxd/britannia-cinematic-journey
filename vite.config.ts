@@ -14,7 +14,7 @@ const repositoryName=process.env["GITHUB_REPOSITORY"]?.split("/")[1];
 const pagesBase=process.env["GITHUB_PAGES"]==="true"&&repositoryName?`/${repositoryName}/`:"/";
 
 export default defineConfig({
-  base: pagesBase,
+  vite: { base: pagesBase },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

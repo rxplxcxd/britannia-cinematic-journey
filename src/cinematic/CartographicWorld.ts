@@ -68,7 +68,7 @@ export class CartographicWorld {
   }
   sample(cue:string,p:number){
     this.routes.forEach((line,i)=>{
-      const reveal=threadReveal(cue,p,i),count=line.geometry.index?.count??line.geometry.attributes.position?.count??0;
+      const reveal=threadReveal(cue,p,i),count=line.geometry.index?.count??line.geometry.attributes["position"]?.count??0;
       line.visible=reveal>.001;line.geometry.setDrawRange(0,Math.floor(count*reveal/6)*6);
     });
     this.markers.forEach((marker,i)=>{const v=phase(cue==="S04-01"?p:1,.35+i*.055,.58+i*.055);marker.scale.setScalar(v);});
